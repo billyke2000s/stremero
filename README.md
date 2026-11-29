@@ -70,11 +70,15 @@ Change the channel name, box lettering, subtitle and recording label; choose a f
 
 ## Scene transitions
 
-The top-menu **Transitions** gallery is at `site/transitions.html`. Its categories are **Movies** and **And the rest**. Click a card to open `site/preview.html`; **Play wipe** previews it with audio, and **Copy link to OBS** copies the clean autoplay URL. The first entry is Bat spin (2.1 seconds), using the supplied original audio embedded in its HTML.
+The top-menu **Transitions** gallery is at `site/transitions.html`. Its categories are **Movies**, **Games** and **And the rest**. Click a card to open `site/preview.html?transition=<slug>`; **Play wipe** previews it with sound and **Download transition** saves the file (`stremero-<slug>.html`).
 
-The clean transition files live in `site/_transitions/`, which is excluded from the overlay catalog generator. In OBS, use the copied URL as a Browser Source, enable **Refresh browser when scene becomes active**, and enable **Control audio via OBS**. The normal website preview waits for Play; the clean OBS endpoint autoplays on loading. Audible autoplay in ordinary browsers remains subject to their autoplay policy.
+Each transition is ONE self-contained HTML file in `site/_transitions/` (renderer and sound embedded, no internet needed). That folder is excluded from the overlay catalog. In OBS: add a Browser Source, tick **Local file**, pick the downloaded file, set it to the canvas size, enable **Refresh browser when scene becomes active** and **Control audio via OBS**. It plays on loading, is fully covered at its cut point and ends transparent.
 
-Run `python scripts/check-transitions.py` to check the gallery, category filters, audio preview, copied link, final transparency, and mobile layout. This is also checked in GitHub Actions.
+- **Bat spin** is hand-made (original supplied audio) and is not regenerated.
+- The others are recreations of well-known movie and game transition styles (galaxy and clock wipes, cartoon iris, film leader, digital rain, star wipe, VHS rewind, film burn, anime speed lines, wild encounter, battle shatter, 8-bit mosaic, boss warning, versus slash, phantom cut-in, respawn scan). They are style-only: no logos, characters, game art or copyrighted sound; every sound is synthesised.
+- Add or change one in `scripts/transition_defs.py`, then run `python3 scripts/build-transitions.py --thumbs` (needs numpy, ffmpeg with libmp3lame and Python Playwright for the gallery pictures). It rewrites the files, the gallery cards in `transitions.html` and `site/transitions-list.js`.
+
+Run `python3 scripts/check-transitions.py` to check the gallery, category filters, audio preview, downloads, mobile layout and that every transition covers the whole screen at its cut and is clear at both ends. This is also checked in GitHub Actions.
 
 Every overlay and scene plays a short transition in its own style when it appears (curtains, light iris, pixel blocks, glitch strips, ink splats, shutter doors or diagonal bands). It is plain CSS inside the overlay, so it costs nothing: in OBS tick **Refresh browser when scene becomes active** on the Browser Source and use a ~300 ms Fade. Viewers can switch it off with **Show scene transition** in the Fields panel.
 
