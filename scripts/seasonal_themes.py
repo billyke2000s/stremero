@@ -39,6 +39,7 @@ for id_, name, accent, team, motif, style in [
   elif v[0] in ('--team','--chat-name'): v[2]=team
   elif v[0] in ('--nameplate-bg','--alert-bg','--chat-bg','--stat-bg'): v[2]='#1b1424ed'
  t['screen']='<div class="hw-scene-mark">'+motif+'</div>'
+ t['hideScreenIn']=['chatting']   # the corner motif would sit inside the big Just Chatting webcam
  t['decor']={'cam':'<div class="hw-motif '+style+'">'+motif+'</div>','alert':'','chat':'','stat':''}
  t['css']['screen']='.hw-scene-mark{position:absolute;left:28px;top:150px;width:200px;height:150px;opacity:.8}.hw-scene-mark svg{width:100%;height:100%}'
  t['css']['cam']='''

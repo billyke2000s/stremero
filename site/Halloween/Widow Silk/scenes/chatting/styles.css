@@ -102,15 +102,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent
 .el.e-p2{font-family: var(--font-body);color: var(--text)}
 .el.e-p3{font-family: var(--font-body);color: var(--text)}
 .el.e-p4{font-family: var(--font-body);color: var(--text)}
-.el.e-p5{font-family: var(--font-body);color: var(--text)}
 /* ---- animations ---- */
 
 /* ---- parts ---- */
-/* Widow Silk: screen */
-
-.hw-scene-mark:where(.src-widowsilk,.src-widowsilk *){position:absolute;left:28px;top:150px;width:200px;height:150px;opacity:.8}
-.hw-scene-mark:where(.src-widowsilk,.src-widowsilk *) svg{width:100%;height:100%}
-
 /* Widow Silk: cam */
 
 .cam:where(.src-widowsilk,.src-widowsilk *){--ring:3px;border:2px solid var(--cam-border);border-radius:8px;box-shadow:0 0 24px #0008}
