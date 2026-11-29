@@ -1,6 +1,20 @@
 'use strict';
-const frame=document.getElementById('transition-frame'),play=document.getElementById('play-wipe'),status=document.getElementById('transition-status'),link=document.getElementById('obs-link');
-const obsUrl=new URL('_transitions/bat-spin.html',location.href).href;link.value=obsUrl;
-frame.addEventListener('load',()=>{try{frame.contentWindow.batTransition.render(400);play.disabled=false;status.textContent='Ready to preview';frame.contentWindow.addEventListener('batTransitionEnd',()=>status.textContent='Finished · transparent')}catch(e){status.textContent='Preview could not load. Reload this page.'}});
-play.addEventListener('click',()=>{frame.contentWindow.batTransition.play();status.textContent='Playing wipe with original audio';setTimeout(()=>{if(frame.contentWindow.batTransition.audioState.startsWith('blocked'))status.textContent='Your browser blocked audio playback.'},200)});
-document.getElementById('copy-obs').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(obsUrl);status.textContent='OBS link copied'}catch(e){link.focus();link.select();status.textContent='Select and copy the OBS link above'}});
+const list=window.STREMERO_TRANSITIONS||[];
+const wanted=new URLSearchParams(location.search).get('transition');
+const item=list.find(t=>t.slug===wanted)||list[0];
+const frame=document.getElementById('transition-frame'),play=document.getElementById('play-wipe'),status=document.getElementById('transition-status'),download=document.getElementById('download-transition');
+const file='_transitions/'+item.slug+'.html';
+document.title=item.name+' preview — Stremero';
+document.getElementById('transition-category').textContent=item.category.toUpperCase();
+document.getElementById('transition-name').textContent=item.name;
+document.getElementById('transition-description').textContent=item.description;
+document.getElementById('transition-timing').textContent=(item.duration/1000).toFixed(1)+' seconds · cut at '+(item.cut/1000).toFixed(2)+' s · '+item.audio;
+frame.title=item.name+' transition preview';
+download.href=file;download.download='stremero-'+item.slug+'.html';
+const api=()=>frame.contentWindow.stremeroTransition||frame.contentWindow.batTransition;
+frame.addEventListener('load',()=>{try{api().render(item.still);play.disabled=false;status.textContent='Ready to preview';
+ const done=()=>status.textContent='Finished · transparent';frame.contentWindow.addEventListener('stremeroTransitionEnd',done);frame.contentWindow.addEventListener('batTransitionEnd',done)}
+ catch(e){status.textContent='Preview could not load. Reload this page.'}});
+frame.src=file+'?autoplay=0';
+play.addEventListener('click',()=>{api().play();status.textContent='Playing wipe with sound';setTimeout(()=>{if(String(api().audioState).startsWith('blocked'))status.textContent='Your browser blocked audio playback.'},200)});
+download.addEventListener('click',()=>{status.textContent='Downloading '+download.download+' · add it to OBS as a local Browser Source'});
