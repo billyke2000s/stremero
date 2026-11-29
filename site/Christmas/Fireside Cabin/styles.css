@@ -1,0 +1,142 @@
+/* Fireside Cabin — paste ALL of this into the CSS tab of the same Custom Widget.
+   An original Stremero theme: no outside artwork.
+   Colours can be changed on the overlay site or in the Fields panel. These are the defaults. */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap');
+:root{
+  --accent: #e8b552; /* @color Fairy-light gold */
+  --text: #f7eedd; /* @color Text */
+  --cam-border: #a8322c; /* @color Webcam border */
+  --nameplate-bg: #8e2623; /* @color Name plate */
+  --alert-bg: #18261ced; /* @color Alert box */
+  --chat-bg: #18261ce0; /* @color Chat messages */
+  --chat-name: #f0b36a; /* @color Chat names */
+  --stat-bg: #18261ce8; /* @color Latest boxes */
+  --goal-fill: #d0443a; /* @color Goal bar */
+  --team: #5f9a62; /* @color Holly green */
+  --game-frame: #e8b552; /* @color Game frame */
+  --font-body: 'Nunito',Arial,sans-serif;
+  --font-display: 'Fraunces',Georgia,serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}
+.ov{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:top left;pointer-events:none;
+  font-family:var(--font-body);color:var(--text)}
+.cam,.alert,.chat,.latest,.socials{position:absolute}
+.box,.cam,.chat{isolation:isolate}
+.cam{--ring:14px}
+.cam-hole{position:absolute;inset:0}
+.nameplate{position:absolute;z-index:4;white-space:nowrap}
+/* Chat: hidden while empty, messages fade after chatSeconds */
+.chat{opacity:0;transition:opacity .35s;display:flex;flex-direction:column}
+.chat.active{opacity:1}
+.chat-title>span{position:relative}
+.chat-list{display:flex;flex-direction:column;justify-content:flex-end;gap:8px;overflow:hidden;min-height:0}
+.msg{flex-shrink:0;overflow-wrap:anywhere;animation:msgIn .35s ease-out both;background:var(--chat-bg)}
+.msg.leaving{opacity:0;transform:translateY(-6px);transition:opacity .5s,transform .5s}
+.msg-head{display:flex;align-items:center;gap:6px;min-width:0}
+.msg-user{color:var(--user-colour,var(--chat-name));font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msg-badges img{height:18px;vertical-align:middle;margin-right:2px}
+.msg-role{font-size:.62em;font-weight:800;letter-spacing:.08em;padding:2px 5px;background:var(--accent);color:var(--on-accent,#fff);border-radius:3px}
+.msg-body{color:var(--text)}
+.msg-body img.emote{height:1.6em;vertical-align:middle}
+.msg.action .msg-body{font-style:italic}
+/* Alerts: hidden until .show */
+.alert{display:flex;align-items:center;gap:18px;opacity:0;background:var(--alert-bg);color:var(--text)}
+.alert.show{animation:alertIn .55s cubic-bezier(.2,1.2,.3,1) forwards}
+.alert.hide{animation:alertOut .5s ease forwards}
+.alert-icon{flex:0 0 auto;display:grid;place-items:center}
+.alert-copy{min-width:0;flex:1}
+.alert-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Latest boxes */
+.stat{position:relative;min-width:0;background:var(--stat-bg);color:var(--text)}
+.stat label{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stat strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.goal-track{height:6px;background:var(--goal-track,#ffffff26);overflow:hidden;border-radius:6px;margin-top:8px}
+#goal-fill{height:100%;width:0;background:var(--goal-fill);border-radius:inherit;transition:width .6s}
+/* Extras (switched on in Show / hide, moved in the site's Edit mode) */
+.socials,.extra-text,.extra-clock{position:absolute}
+.extra-text{left:660px;top:24px;width:600px;text-align:center;padding:12px 20px;font-family:var(--font-display);font-size:30px;color:var(--text);background:var(--stat-bg)}
+.extra-clock{right:48px;top:24px;padding:10px 18px;font-family:var(--font-display);font-size:34px;font-variant-numeric:tabular-nums;color:var(--text);background:var(--stat-bg)}
+.socials.extra{left:48px;top:380px;width:360px;display:grid;gap:8px;padding:14px 16px;background:var(--stat-bg);color:var(--text)}
+.socials.extra .social{display:flex;justify-content:space-between;gap:12px;white-space:nowrap}
+.socials.extra em{font-style:normal;opacity:.75}
+.socials.extra span{font-weight:700;overflow:hidden;text-overflow:ellipsis}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes alertIn{from{opacity:0;transform:translateY(-24px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes alertOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-16px) scale(.97)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
+/* ---- layout ---- */
+.latest{left:48px;right:48px;top:32px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.cam{right:48px;bottom:48px;width:480px;height:300px}
+.chat{left:48px;bottom:48px;width:420px;max-height:640px}
+.alert{left:50%;top:168px;width:580px;margin-left:-290px}
+
+/* ---- background image + game window (set in the Fields panel) ---- */
+.ov>.bg-layer{position:absolute;left:0;top:0;width:1920px;height:1080px;display:none;pointer-events:none;
+  background:center/cover no-repeat;-webkit-mask-size:1920px 1080px;mask-size:1920px 1080px;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.ov.has-bg>.bg-layer{display:block}
+.ov>.game-frame{position:absolute;left:0;top:0;width:1920px;height:1080px;display:none;pointer-events:none;
+  -webkit-mask-size:1920px 1080px;mask-size:1920px 1080px;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.ov>.game-frame>.game-box{position:absolute;box-shadow:0 0 0 3px var(--game-frame,#ffffff),0 0 0 4px #0009,0 12px 30px #000a}
+.ov.has-bg.frame-on>.game-frame{display:block}
+/* ---- show / hide switches ---- */
+.ov.hide-chat .chat{display:none!important}
+.ov.hide-alerts .alert{display:none!important}
+.ov.hide-latest .latest{display:none!important}
+.ov.hide-cam .cam{display:none!important}
+.ov.hide-socials .socials{display:none!important}
+.ov.hide-text .extra-text{display:none!important}
+.ov.hide-clock .extra-clock{display:none!important}
+/* ---- animations off (keeps alerts visible, just instant) ---- */
+.ov.no-anim *,.ov.no-anim *::before,.ov.no-anim *::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}
+/* ---- chat text size ---- */
+.chat{zoom:var(--chat-zoom,1)}
+/* ---- theme ---- */
+.decor-screen{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;pointer-events:none}
+.xm-scene-mark{position:absolute;left:30px;top:134px;width:190px;height:209px;filter:drop-shadow(0 10px 16px #0009)}.xm-scene-mark svg{width:100%;height:100%}
+.cam{--ring:3px;border:3px solid var(--cam-border);border-radius:6px;box-shadow:0 0 0 5px #18261c,0 0 0 7px #e8b55255,0 10px 30px #000b}
+.fc-lights{position:absolute;left:-6px;right:-6px;top:-34px;height:26px;z-index:3;pointer-events:none}
+.fc-wire{position:absolute;left:0;top:0;width:100%;height:100%}
+.fc-bulb{position:absolute;top:12px;width:13px;height:18px;margin-left:-6.5px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--c);box-shadow:0 0 10px 2px var(--c);animation:firesidecabin-twinkle 1.9s ease-in-out infinite}
+.fc-bulb::before{content:"";position:absolute;left:3px;top:-5px;width:7px;height:6px;border-radius:1px;background:#3b3a30}
+.xm-holly{position:absolute;left:-34px;top:-40px;width:104px;height:70px;z-index:4;transform:rotate(-14deg);filter:drop-shadow(0 4px 6px #000a)}
+.nameplate{left:-3px;right:-3px;top:auto;bottom:-44px;transform:none;padding:9px 18px;text-align:center;border-radius:0 0 8px 8px;font:700 18px var(--font-display);letter-spacing:.06em;color:#fff6e6;text-shadow:0 1px 2px #0008;
+  background:repeating-linear-gradient(90deg,#00000038 0 6px,transparent 6px 18px,#ffffff14 18px 20px,transparent 20px 30px),repeating-linear-gradient(0deg,#00000038 0 6px,transparent 6px 18px,#ffffff14 18px 20px,transparent 20px 30px),var(--nameplate-bg);
+  border:1px solid #5a1513;border-top:3px solid var(--accent);box-shadow:0 8px 20px #0008}
+
+.alert{padding:18px 26px 18px 30px;border:1px solid #e8b55266;border-radius:10px;box-shadow:inset 0 0 0 4px #18261c,inset 0 0 0 5px #e8b55233,0 10px 28px #000a;background-image:radial-gradient(ellipse at 0 100%,#e8823a2e,transparent 65%)}
+.alert::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:6px;border-radius:0 4px 4px 0;background:repeating-linear-gradient(180deg,var(--cam-border) 0 8px,var(--team) 8px 16px)}
+.alert .xm-holly{left:auto;right:-26px;top:-30px;width:86px;height:58px;transform:rotate(12deg)}
+.alert-icon{display:none}.alert-kind{font:800 13px var(--font-body);letter-spacing:.18em;color:var(--accent)}
+.alert-name{font:700 32px var(--font-display);color:var(--text)}.alert-detail{font:600 17px var(--font-body);color:#c9d8bf}
+
+.chat-title{padding:8px 14px;border-radius:8px 8px 0 0;font:700 15px var(--font-display);letter-spacing:.12em;color:#fff6e6;
+  background:repeating-linear-gradient(90deg,#00000038 0 6px,transparent 6px 18px),repeating-linear-gradient(0deg,#00000038 0 6px,transparent 6px 18px),var(--nameplate-bg);border-bottom:2px solid var(--accent)}
+.msg{padding:8px 14px;border-left:3px solid var(--team);border-radius:0 8px 8px 0;font:600 19px var(--font-body);box-shadow:0 3px 10px #0006}
+.msg-user::before{content:""}.msg-head{font:800 16px var(--font-body)}.msg-role{border-radius:4px;background:var(--accent);color:#2a1b08}
+
+.stat{padding:11px 14px 10px;border-radius:8px;border:1px solid #e8b55233;border-top:3px solid var(--cam-border);box-shadow:0 4px 14px #0008}
+.stat::after{content:"";position:absolute;right:12px;top:-8px;width:9px;height:13px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:var(--accent);box-shadow:0 0 9px 2px var(--accent)}
+.stat label{font:800 11px var(--font-body);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.stat strong{font:700 20px var(--font-body);color:var(--text)}.goal-track{height:6px;border-radius:6px;background:#ffffff1c}#goal-fill{border-radius:6px;background:repeating-linear-gradient(-45deg,var(--goal-fill) 0 8px,#f2ece0 8px 12px)}
+
+@keyframes firesidecabin-twinkle{0%,100%{opacity:1;filter:brightness(1.1)}50%{opacity:.8;filter:brightness(.8)}}
+/* >>> scene transition */
+/* ---- scene transition: plays once when the scene appears (switch it off with "Show scene transition") ---- */
+.sx{position:absolute;left:0;top:0;width:0;height:0;overflow:visible;z-index:2147480000;pointer-events:none}
+.sx-in{--d:1.7s;position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;animation:sx-gone .01s linear 1.7s forwards}
+.sx .sx-in *{position:absolute;animation-delay:var(--d,0s)}
+.sx-name{left:0;right:0;top:50%;margin-top:-50px;height:100px;line-height:100px;text-align:center;white-space:nowrap;overflow:hidden;
+  font-family:var(--font-display,Impact,Arial,sans-serif);font-size:76px;letter-spacing:.06em;text-transform:uppercase;color:var(--sx-c);
+  text-shadow:0 4px 16px rgba(0,0,0,.45);animation:sx-name .9s ease forwards;z-index:5;--d:0s}
+.hide-transition .sx{display:none!important}
+@keyframes sx-gone{to{visibility:hidden}}
+@keyframes sx-name{0%,40%{opacity:1;transform:scale(1)}65%,100%{opacity:0;transform:scale(1.08)}}
+
+.sx-cur{top:0;bottom:0;width:51%;animation:sx-cur-l .85s cubic-bezier(.65,0,.35,1) forwards;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.06) 0 22px,transparent 22px 48px,rgba(0,0,0,.35) 48px 74px,transparent 74px 96px),var(--sx-b)}
+.sx-cur.l{left:0;box-shadow:inset -12px 0 0 var(--sx-a),inset -16px 0 0 rgba(0,0,0,.5)}
+.sx-cur.r{right:0;animation-name:sx-cur-r;box-shadow:inset 12px 0 0 var(--sx-a),inset 16px 0 0 rgba(0,0,0,.5)}
+@keyframes sx-cur-l{to{transform:translateX(-104%)}}
+@keyframes sx-cur-r{to{transform:translateX(104%)}}
+/* <<< scene transition */

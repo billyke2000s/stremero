@@ -130,7 +130,7 @@ function picksFor(srcId) { return { main: srcId, decor: SRC[srcId].screen && SRC
 const sized = (e, w, h, s) => Object.assign(e, { w: round(w), h: round(h), s: s || 1 });
 function sceneFor(p, sceneId) {   // a whole scene in the style of the picked overlays (also used to make the main page's scenes)
   const list = [];
-  if (p.decor) list.push(makeElement('decor', p.decor));
+  if (p.decor && !(SRC[p.decor].hideScreenIn || []).includes(sceneId)) list.push(makeElement('decor', p.decor));   // a theme can keep its screen decoration out of a scene (e.g. inside the big Just Chatting webcam)
   const al = makeElement('alert', p.alert);
   if (sceneId === 'chatting') {   // Just Chatting: big webcam left, chat right, alerts on top
     const cam = makeElement('cam', p.cam), cs = 1216 / cam.w;

@@ -131,7 +131,7 @@ function buildGallery() {
   let seasonal = false;
   const renderGrid = () => {
     $('grid').replaceChildren();
-    const list = overlays.filter(o => (!seasonal || o.category === 'Halloween') && (active === 'All' || o.category === active) && matches(o, query));
+    const list = overlays.filter(o => (!seasonal || o.category === 'Christmas') && (active === 'All' || o.category === active) && matches(o, query));
     if (!seasonal && active === 'All' && !query) {
       $('grid').append(el('a', { className: 'card build-card', href: 'editor.html' },
         el('div', { className: 'thumbnail build-thumb' }, el('span', { textContent: '✚' }), el('strong', { textContent: 'Open the editor' })),
@@ -159,16 +159,19 @@ function buildGallery() {
   });
   $('search').oninput = () => { query = $('search').value.trim(); renderGrid(); };
   buildGallery.render = renderGrid;
-  buildGallery.collection = halloween => {
-    seasonal = halloween;
-    active = halloween ? 'Halloween' : (CATEGORIES.includes(store.get('overlay-filter')) ? store.get('overlay-filter') : 'All');
+  /* collection: 'christmas' = the seasonal Christmas page (top-menu tab); any other category name (old
+     ?collection=halloween links) = the normal gallery with that category picked; '' = the normal gallery */
+  buildGallery.collection = name => {
+    const christmas = name === 'christmas', cat = CATEGORIES.find(c => c.toLowerCase() === name);
+    seasonal = christmas;
+    active = christmas ? 'Christmas' : cat || (CATEGORIES.includes(store.get('overlay-filter')) ? store.get('overlay-filter') : 'All');
     query = ''; $('search').value = '';
-    document.body.classList.toggle('halloween-season', halloween);
-    $('gallery').querySelector('.eyebrow').textContent = halloween ? 'THE HALLOWEEN COLLECTION' : 'YOUR NEXT STREAM STARTS HERE';
-    $('gallery').querySelector('h1').textContent = halloween ? 'Dress your stream for the dark' : 'Free stream overlays';
-    $('gallery').querySelector('.intro').textContent = halloween ? 'Pumpkin glow, midnight magic and a little arachnophobia. Free Halloween overlays with five matching scenes, ready to customise.' : 'Pick an overlay. Preview it. Change the colours, add your name, then copy it into StreamElements.';
-    $('filters').hidden = halloween;
-    document.querySelectorAll('.topbar a').forEach(a => { const current = halloween ? a.classList.contains('halloween-link') : a.getAttribute('href') === 'index.html' && !a.classList.contains('brand'); if (current) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    document.body.classList.toggle('christmas-season', christmas);
+    $('gallery').querySelector('.eyebrow').textContent = christmas ? 'THE CHRISTMAS COLLECTION' : 'YOUR NEXT STREAM STARTS HERE';
+    $('gallery').querySelector('h1').textContent = christmas ? 'Deck the stream' : 'Free stream overlays';
+    $('gallery').querySelector('.intro').textContent = christmas ? 'Fairy lights by the fire, quiet snowfall and a peppermint sugar rush. Free Christmas overlays with five matching scenes, ready to customise.' : 'Pick an overlay. Preview it. Change the colours, add your name, then copy it into StreamElements.';
+    $('filters').hidden = christmas;
+    document.querySelectorAll('.topbar a').forEach(a => { const current = christmas ? a.classList.contains('christmas-link') : a.getAttribute('href') === 'index.html' && !a.classList.contains('brand'); if (current) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     renderGrid();
   };
   renderGrid();
@@ -671,8 +674,9 @@ function route(push) {
     if (fromGallery) scrollTo(0, 0);        // opening from the gallery starts at the player; switching overlays keeps your place
   } else {
     selected = null; $('watch').hidden = true; $('gallery').hidden = false; $('brand').textContent = 'Stremero'; document.title = 'Stremero: free stream overlays';
-    if (buildGallery.collection) buildGallery.collection(params.get('collection') === 'halloween');
-    if (params.get('collection') === 'halloween') document.title = 'Halloween overlays — Stremero';
+    const collection = (params.get('collection') || '').toLowerCase();
+    if (buildGallery.collection) buildGallery.collection(collection);
+    if (collection === 'christmas') document.title = 'Christmas overlays — Stremero';
     document.querySelectorAll('.side-link').forEach(a => { a.classList.remove('selected'); a.removeAttribute('aria-current'); });
     if (name) notify('That overlay was not found. Choose one from the collection.');
   }

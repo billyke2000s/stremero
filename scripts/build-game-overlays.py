@@ -7,7 +7,8 @@ import json, re, copy, shutil, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from game_themes import THEMES
 from seasonal_themes import THEMES as SEASONAL
-THEMES += SEASONAL
+from christmas_themes import THEMES as CHRISTMAS
+THEMES += SEASONAL + CHRISTMAS
 only = set(sys.argv[1:])
 
 SITE, CATEGORY = 'site/', 'Games'
@@ -58,7 +59,7 @@ for t in THEMES:
     if keep_scenes: shutil.move(old_scenes, out.rstrip('/') + '.scenes-tmp')
     if os.path.exists(out): shutil.rmtree(out)
     shutil.copytree(base_dir, out)
-    if category == 'Halloween' and os.path.isdir(out + 'kit'): shutil.rmtree(out + 'kit')
+    if category in ('Halloween', 'Christmas') and os.path.isdir(out + 'kit'): shutil.rmtree(out + 'kit')
     if os.path.isdir(out + 'scenes'): shutil.rmtree(out + 'scenes')      # the base's scenes are not this overlay's
     if keep_scenes: shutil.move(out.rstrip('/') + '.scenes-tmp', old_scenes)
     rd = lambda f: open(base_dir + f, encoding='utf-8').read()
@@ -71,7 +72,8 @@ for t in THEMES:
     if base['root'].strip():                       # the base's own extra variables are not used by the theme
         shared = shared.replace('.ov{' + base['root'] + '}\n', '').replace('.ov{' + base['root'] + '}', '')
     css = (f"/* {t['name']} — paste ALL of this into the CSS tab of the same Custom Widget.\n"
-           f"   Unofficial, fan-made style inspired by {t['forGame']}. Not affiliated with or endorsed by its makers.\n"
+           + (f"   An original Stremero theme: no outside artwork.\n" if t.get('original') else
+              f"   Unofficial, fan-made style inspired by {t['forGame']}. Not affiliated with or endorsed by its makers.\n") +
            f"   Colours can be changed on the overlay site or in the Fields panel. These are the defaults. */\n"
            f"@import url('{t['font']}');\n" + root_block(t) + shared.rstrip() + '\n' + theme_css(t))
 
@@ -130,7 +132,9 @@ for t in THEMES:
     pv = pv.replace(base_name, t['name'])
 
     help_ = rd('START-HERE.txt').replace(base_name.upper(), t['name'].upper()).replace(base_name, t['name'])
-    help_ = help_.replace('(FANCY)', '(GAMES)').replace('\n', f"\n\nUnofficial, fan-made style inspired by {t['forGame']}. Not affiliated with or endorsed by its makers.\nNo game logos, characters or artwork are used.\n", 1)
+    help_ = help_.replace('(FANCY)', '(' + category.upper() + ')' if t.get('original') else '(GAMES)')
+    help_ = help_.replace('\n', "\n\nAn original Stremero theme: all decorations are drawn in code, no outside artwork.\n" if t.get('original') else
+                          f"\n\nUnofficial, fan-made style inspired by {t['forGame']}. Not affiliated with or endorsed by its makers.\nNo game logos, characters or artwork are used.\n", 1)
     oj = json.load(open(base_dir + 'overlay.json')); oj['tags'] = t['tags']
     if t.get('rects', {}).get('cam'): oj['cam'] = list(t['rects']['cam'])
     if t.get('game'): oj['game'] = list(t['game'])
@@ -155,6 +159,7 @@ for t in THEMES:
     s['rects'] = dict(base['rects']); s['rects'].update(t.get('rects') or {})
     if t.get('game'): s['game'] = list(t['game'])
     if t.get('hide'): s['hide'] = list(t['hide'])
+    if t.get('hideScreenIn'): s['hideScreenIn'] = list(t['hideScreenIn'])
     if t.get('showText'): s['showText'] = True; s['customText'] = t.get('customText', '')
     if t.get('statLabels'): s['statLabels'] = dict(base.get('statLabels') or {}, **{k: v for k, v in t['statLabels'].items()})
     if t.get('goalLabel'): s['goalLabel'] = t['goalLabel']
