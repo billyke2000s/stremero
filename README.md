@@ -46,9 +46,15 @@ Every overlay has extra scenes in `<overlay>/scenes/<scene>/`. The site shows th
 
 The `Games` category is built from `scripts/game_themes.py` by `python3 scripts/build-game-overlays.py`. They are unofficial and style-only: no logos, characters or game art.
 
-## Halloween collection
+## Christmas collection
 
-The Halloween link beside Browse opens `index.html?collection=halloween`. Its original themes are defined in `scripts/seasonal_themes.py` and built into `site/Halloween/`. Build individual themes with `python3 scripts/build-game-overlays.py "Pumpkin Hour" "Midnight Coven" "Widow Silk"`, then run `python3 scripts/add-transitions.py`, `node scripts/build-scenes-headless.mjs "Pumpkin Hour" "Midnight Coven" "Widow Silk"` and `node scripts/build-catalog.mjs`. The headless scene builder runs the editor’s same pure export engine in Node, so it needs no browser installation.
+The Christmas link beside Browse opens `index.html?collection=christmas`, a seasonal page showing only the `Christmas` category. Its three original themes (Fireside Cabin, Silent Snow, Candy Cane Lane) are defined in `scripts/christmas_themes.py` and built into `site/Christmas/`. They also appear in the normal gallery like any other category. Their corner decoration is left out of the Just Chatting scene (`hideScreenIn` in the theme), because it would sit inside the big webcam there.
+
+Build them with `python3 scripts/build-game-overlays.py "Fireside Cabin" "Silent Snow" "Candy Cane Lane"`, then run `python3 scripts/add-transitions.py`, `node scripts/build-scenes-headless.mjs "Fireside Cabin" "Silent Snow" "Candy Cane Lane"`, `python3 scripts/build-scene-thumbs.py "Fireside Cabin" "Silent Snow" "Candy Cane Lane"` and `node scripts/build-catalog.mjs`.
+
+## Halloween overlays
+
+The Halloween themes are a normal category in Browse. Old `?collection=halloween` links open the gallery with the Halloween category picked. Their themes are defined in `scripts/seasonal_themes.py` and built into `site/Halloween/`. Build individual themes with `python3 scripts/build-game-overlays.py "Pumpkin Hour" "Midnight Coven" "Widow Silk"`, then run `python3 scripts/add-transitions.py`, `node scripts/build-scenes-headless.mjs "Pumpkin Hour" "Midnight Coven" "Widow Silk"` and `node scripts/build-catalog.mjs`. The headless scene builder runs the editor’s same pure export engine in Node, so it needs no browser installation.
 
 ## Intro maker
 
@@ -77,7 +83,7 @@ Styles and which overlay uses which are in `scripts/transitions.py`.
 ## Rebuilding everything (in this order)
 
 ```
-python3 scripts/build-game-overlays.py      # Games category (if you changed scripts/game_themes.py)
+python3 scripts/build-game-overlays.py      # Games, Halloween and Christmas (if you changed their theme files)
 python3 scripts/add-transitions.py          # adds the transition to every overlay + the editor library
 python3 scripts/build-original-scenes.py    # scenes for the two Originals
 python3 scripts/build-scenes.py             # scenes for everything the editor knows

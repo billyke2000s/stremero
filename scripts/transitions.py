@@ -107,6 +107,9 @@ MAP = {
   'Realm of Heroes': ('curtain',) + FANCY, 'Blockcraft': ('pixels', 'var(--accent)', 'var(--dirt)', 'var(--text)'),
   'Ink Turf': ('splat', 'var(--accent)', 'var(--ink-b)', 'var(--text)'),
   'Spec Ops HUD': ('glitch', 'var(--accent)', '#0a0c0f', 'var(--text)'),
+  'Fireside Cabin': ('curtain', 'var(--accent)', 'var(--nameplate-bg)', 'var(--text)'),
+  'Silent Snow': ('iris', 'var(--accent)', '#0d1a33', 'var(--text)'),
+  'Candy Cane Lane': ('bands', 'var(--accent)', '#4a0f1c', 'var(--text)'),
 }
 def for_overlay(name, category):
     if name in MAP: return MAP[name]
