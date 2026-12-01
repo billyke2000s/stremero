@@ -58,7 +58,17 @@ The Halloween themes are a normal category in Browse. Old `?collection=halloween
 
 ## Intro maker
 
-The **Intros** top-menu tab opens `site/intros.html`. The Classic community template starts with Obskyra / hub / community, the original Liberation Sans Bold font, black / white / orange colours, a 2.96-second timeline and the drum sting. Nothing changes until you edit it; **Reset original** restores the complete template.
+The **Intros** top-menu tab opens `site/intros.html`. **Pick a style** shows every intro as a card (hover to preview, filter by Movie / Cool / Classic):
+
+| Group | Styles |
+| --- | --- |
+| Movie | Film Leader (3-2-1 countdown), Epic Trailer (lens flares and braams), Grand Curtain (theatre curtains and fanfare), Hyperspace (warp jump), Noir Mystery (rain and typewriter) |
+| Cool | Neon Sign (flickering tubes), Glitch Signal (RGB split and corruption), Retro Drive (synthwave sun and grid), Pixel Start (8-bit blocks), Power Surge (energy charge and shockwave) |
+| Classic | The Classic community template |
+
+Picking a style keeps the channel name (and the subtitle, if you changed it) and loads that style's colours, font, timing and sound. **Reset style** restores the current style completely. The Classic template starts with Obskyra / hub / community, the original Liberation Sans Bold font, black / white / orange colours, a 2.96-second timeline and the drum sting; its box, REC and icon controls are only shown for Classic.
+
+Every style is drawn in code in `site/intro-renderer.js` (`TEMPLATES`), so it costs nothing to host and works in the offline HTML download. Their sounds are original, synthesised by `python3 scripts/build-intro-sounds.py` (numpy, scipy and ffmpeg) into `site/_intros/sounds/`. The sound timings match each style's default timing, so if you change a style's timing, change both.
 
 Change the channel name, box lettering, subtitle and recording label; choose a font or upload one; edit every colour, sizes, spacing, positions, box corners, icon stages, timing, rotation and sound. Background images, transparent HTML/PNG, sound volume and custom audio are supported. Files are processed locally. Settings save in browser storage; **Save project** also keeps uploaded fonts, images and audio in a JSON file for **Open project**.
 

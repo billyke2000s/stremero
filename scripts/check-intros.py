@@ -135,6 +135,68 @@ async def check(origin, temporary):
         assert await page.get_by_role('link', name='Intros', exact=True).is_visible()
         await page.set_viewport_size({'width': 1440, 'height': 1000})
 
+        # Every style: picking it keeps the channel name, loads its own sound and draws a real frame.
+        await page.locator('[name=title]').fill('StyleCheck')
+        templates = await page.evaluate('Object.keys(StremeroIntro.templates)')
+        assert len(templates) >= 11 and templates[0] == 'classic', templates
+        assert await page.locator('.template-card').count() == len(templates)
+        for template in templates[1:] + ['classic']:
+            await page.locator(f'.template-card[data-template="{template}"]').click()
+            await page.wait_for_function(f"introStudio.settings.template==={json.dumps(template)} && !document.querySelector('#download-html').disabled")
+            await page.get_by_role('button', name='Pause', exact=True).click()
+            assert await page.evaluate('introStudio.settings.title') == 'StyleCheck'
+            assert await page.locator(f'.template-card[data-template="{template}"]').get_attribute('aria-pressed') == 'true'
+            assert await page.evaluate('introStudio.assets.audio.startsWith("data:audio/")'), template
+            for moment in ['introStudio.settings.lead*.6+.01', 'StremeroIntro.duration(introStudio.settings)*.5', 'StremeroIntro.duration(introStudio.settings)']:
+                lit = await page.evaluate("""m => {
+                  const r=introStudio.renderer;r.draw(eval(m));const d=r.ctx.getImageData(0,0,1920,1080).data;
+                  let n=0;for(let i=0;i<d.length;i+=4*97)if(d[i]+d[i+1]+d[i+2]>90)n++;return n;
+                }""", moment)
+                assert lit > 50, (template, moment, lit)
+            classic_only = await page.locator('[name=suffix]').is_visible()
+            assert classic_only == (template == 'classic'), template
+        assert await page.locator('#audio-name').inner_text() == 'Classic drum sting'
+        await page.locator('[data-filter=Movie]').click()
+        movie = await page.locator('.template-card:visible').count()
+        await page.locator('[data-filter=Cool]').click()
+        cool = await page.locator('.template-card:visible').count()
+        await page.locator('[data-filter=all]').click()
+        assert movie >= 5 and cool >= 5, (movie, cool)
+
+        # A new style exports offline with its own sound, and a project remembers the style.
+        await page.locator('.template-card[data-template="neon"]').click()
+        await page.wait_for_function("introStudio.settings.template==='neon' && !document.querySelector('#download-html').disabled")
+        await page.get_by_role('button', name='Pause', exact=True).click()
+        async with page.expect_download() as downloaded:
+            await page.locator('#download-html').click()
+        neon_path = temporary / 'neon.html'
+        await (await downloaded.value).save_as(neon_path)
+        offline = await browser.new_context(offline=True)
+        standalone = await offline.new_page()
+        standalone.on('pageerror', lambda e: errors.append(str(e)))
+        await standalone.goto(neon_path.as_uri())
+        await standalone.wait_for_timeout(4300)
+        assert await standalone.evaluate("""() => {
+          const d=document.querySelector('canvas').getContext('2d').getImageData(0,0,1920,1080).data;
+          let pink=0;for(let i=0;i<d.length;i+=4*13)if(d[i]>200&&d[i+2]>150&&d[i+1]<150)pink++;return pink>500;
+        }""")
+        await offline.close()
+        async with page.expect_download() as downloaded:
+            await page.locator('#save-project').click()
+        neon_project = temporary / 'neon.json'
+        await (await downloaded.value).save_as(neon_project)
+        assert json.loads(neon_project.read_text())['settings']['template'] == 'neon'
+        await page.locator('.template-card[data-template="classic"]').click()
+        await page.wait_for_function("introStudio.settings.template==='classic' && !document.querySelector('#download-html').disabled")
+        await page.get_by_role('button', name='Pause', exact=True).click()
+        await page.locator('#load-project').set_input_files(str(neon_project))
+        await page.wait_for_function("introStudio.settings.template==='neon'")
+        assert await page.locator('#audio-name').inner_text() == 'Neon buzz'
+        await page.locator('.template-card[data-template="classic"]').click()
+        await page.wait_for_function("introStudio.settings.template==='classic' && !document.querySelector('#download-html').disabled")
+        await page.get_by_role('button', name='Pause', exact=True).click()
+        await page.locator('#reset-intro').click()
+
         # Real capture, not a mocked recorder: verify both tracks and decoded size.
         await page.evaluate("""() => {
           const Native=window.MediaRecorder;
@@ -170,7 +232,7 @@ async def check(origin, temporary):
         assert 'cancelled' in await page.locator('#intro-status').inner_text()
         assert not errors, errors
         await browser.close()
-        print('Intros: bundled font, editable settings, playback, offline HTML, safe project round-trip, mobile layout, audio/video recording and cancellation passed')
+        print('Intros: every style, bundled font, editable settings, playback, offline HTML, safe project round-trip, mobile layout, audio/video recording and cancellation passed')
 
 
 if __name__ == '__main__':

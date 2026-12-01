@@ -4,6 +4,13 @@
   const $=id=>document.getElementById(id),form=$('intro-controls'),canvas=$('intro-canvas');
   const storageKey='stremero.intro.v1';
   let settings=I.normalize(),assets={},defaultAudio='',cursor=I.duration(settings);
+  const sounds={},classicMarkers=[['REC',0],['Upload',.75],['Play',1.36],['Your logo',2.4]];
+  // Each style's own sound, fetched once when the style is first used.
+  async function soundFor(id) {
+    if(!sounds[id])sounds[id]=E.dataURL('_intros/'+I.templates[id].sound).catch(error=>{delete sounds[id];throw error;});
+    return sounds[id];
+  }
+  const soundName=()=>I.templates[settings.template].soundName;
   let playing=false,raf=0,epoch=0,ready=false,exportAbort=null,fontFace=null,assetBusy=false,playGeneration=0;
   const renderer=new I.Renderer(canvas,settings),audio=new E.AudioTrack();
   function status(text,error=false) {$('intro-status').textContent=text;$('intro-status').classList.toggle('error',error);}
@@ -18,6 +25,7 @@
   function updateTime() {
     const duration=I.duration(settings);$('intro-seek').value=cursor;
     $('timecode').textContent=`${cursor.toFixed(2)} / ${duration.toFixed(2)}s`;
+    if(settings.template!=='classic'){$('stage-name').textContent=cursor<settings.lead?'Build-up':cursor<settings.lead+settings.reveal?'Reveal':'Title';return;}
     const t=settings.lead?cursor/settings.lead*1.64:1.64;
     $('stage-name').textContent=cursor>=settings.lead?'Logo':t<.55?'Recording':t<1.12?'Upload':'Play';
   }
@@ -67,17 +75,33 @@
   $('play-intro').addEventListener('click',()=>play(cursor>=I.duration(settings)?0:cursor));
   $('pause-intro').addEventListener('click',pause);$('replay-intro').addEventListener('click',()=>play(0));
   $('intro-seek').addEventListener('input',()=>{pause();cursor=Number($('intro-seek').value);draw();});
-  document.querySelectorAll('[data-stage]').forEach(button=>button.addEventListener('click',()=>{
-    pause();const stage=Number(button.dataset.stage);cursor=stage>=1.64?I.duration(settings):settings.lead*stage/1.64;draw();
-  }));
+  $('stage-markers').addEventListener('click',e=>{
+    const button=e.target.closest('[data-stage]');if(!button)return;
+    pause();const stage=Number(button.dataset.stage);
+    if(settings.template==='classic')cursor=stage>=1.64?I.duration(settings):settings.lead*stage/1.64;
+    else cursor=Math.min(I.duration(settings),stage);
+    draw();
+  });
+  function styleControls() {
+    const id=settings.template,tpl=I.templates[id],classic=id==='classic';
+    form.querySelectorAll('[data-classic]').forEach(el=>el.hidden=!classic);
+    const names={accent:'Orange box',text:'Channel name',subtitleColor:'Subtitle',iconColor:'Opening icons',lead:'Opening · seconds'};
+    if(!classic)Object.assign(names,{accent:'Accent',iconColor:'Effects',lead:'Build-up · seconds'},tpl.labels);
+    form.querySelectorAll('[data-label]').forEach(el=>el.textContent=names[el.dataset.label]);
+    $('template-badge').textContent=tpl.name+' · editable';
+    const marks=classic?classicMarkers:[['Start',0],['Build-up',settings.lead*.6],['Reveal',settings.lead+settings.reveal*.35],['Title',I.duration(settings)]];
+    $('stage-markers').replaceChildren(...marks.map(([label,at])=>{const b=document.createElement('button');b.type='button';b.dataset.stage=at;b.textContent=label;return b;}));
+    document.querySelectorAll('.template-card').forEach(card=>card.setAttribute('aria-pressed',String(card.dataset.template===id)));
+    if(!assets.audioName)$('audio-name').textContent=soundName();
+  }
   $('fullscreen-intro').addEventListener('click',()=>{$('preview-surface').requestFullscreen?.().catch(()=>status('Fullscreen is unavailable in this browser.',true));});
   $('reset-intro').addEventListener('click',()=>{
-    if(assetBusy)return;pause();settings=I.normalize();
+    if(assetBusy)return;pause();settings=I.normalize({template:settings.template});
     if(fontFace){document.fonts.delete(fontFace);fontFace=null;}
-    assets.customFont=null;assets.customFontName='';assets.background=null;assets.audio=defaultAudio;
-    $('custom-font-option').disabled=true;$('font-name').textContent='';$('audio-name').textContent='Classic drum sting';$('remove-background').hidden=true;
+    assets.customFont=null;assets.customFontName='';assets.background=null;assets.audio=defaultAudio;assets.audioName='';
+    $('custom-font-option').disabled=true;$('font-name').textContent='';$('audio-name').textContent=soundName();$('remove-background').hidden=true;styleControls();
     for(const id of ['font-file','audio-file','background-file','load-project'])$(id).value='';
-    renderer.backgroundImage=null;renderer.update(settings);cursor=I.duration(settings);syncForm();draw();persist();status('Original words, font, colours, timing and sound restored.');
+    renderer.backgroundImage=null;renderer.update(settings);cursor=I.duration(settings);syncForm();draw();persist();status(I.templates[settings.template].name+' words, font, colours, timing and sound restored.');
   });
   async function upload(id,handler) {
     $(id).addEventListener('change',async()=>{
@@ -96,7 +120,7 @@
     const data=await readUpload(file,'image'),image=await E.loadImage(data);
     assets.background=data;renderer.backgroundImage=image;$('remove-background').hidden=false;
   });
-  $('restore-audio').addEventListener('click',()=>{pause();assets.audio=defaultAudio;assets.audioName='';settings.audioOffset=0;$('audio-name').textContent='Classic drum sting';renderer.update(settings);syncForm();draw();persist();});
+  $('restore-audio').addEventListener('click',()=>{pause();assets.audio=defaultAudio;assets.audioName='';settings.audioOffset=0;$('audio-name').textContent=soundName();renderer.update(settings);syncForm();draw();persist();});
   $('remove-background').addEventListener('click',()=>{assets.background=null;renderer.backgroundImage=null;$('remove-background').hidden=true;draw();});
   function filename(ext) {return (settings.title||'my-intro').replace(/[^a-z0-9_-]/gi,'-').slice(0,60)+'-intro.'+ext;}
   $('download-html').addEventListener('click',()=>{
@@ -113,7 +137,7 @@
     const project=JSON.parse(await file.text());
     if(project.version!==1||!project.settings||typeof project.settings!=='object')throw new Error('Choose a Stremero intro project.');
     const next=I.normalize(project.settings),a=project.assets||{};
-    const customFont=safeData(a.customFont,'font'),sound=safeData(a.audio,'audio')||defaultAudio,background=safeData(a.background,'background');
+    const customFont=safeData(a.customFont,'font'),styleSound=await soundFor(next.template),sound=safeData(a.audio,'audio')||styleSound,background=safeData(a.background,'background');
     // Validate the complete project before replacing the current one.
     const image=await E.loadImage(background);
     const probe=new AudioTrackProbe();await probe.check(sound);
@@ -124,7 +148,8 @@
     assets.customFont=customFont;assets.customFontName=typeof a.customFontName==='string'?a.customFontName.slice(0,200):'';
     assets.audio=sound;assets.audioName=typeof a.audioName==='string'?a.audioName.slice(0,200):'';assets.background=background;
     renderer.backgroundImage=image;$('custom-font-option').disabled=!customFont;$('font-name').textContent=assets.customFontName;
-    $('audio-name').textContent=assets.audioName||'Classic drum sting';$('remove-background').hidden=!background;
+    defaultAudio=styleSound;if(sound===styleSound)assets.audioName='';
+    $('audio-name').textContent=assets.audioName||soundName();$('remove-background').hidden=!background;styleControls();
   });
   // Decode imports without interrupting the currently selected audio on failure.
   class AudioTrackProbe {
@@ -144,16 +169,61 @@
   });
   $('cancel-export').addEventListener('click',()=>exportAbort?.abort());
   window.addEventListener('pagehide',()=>{pause();exportAbort?.abort();audio.context?.close();});
+  // Style picker: a card per template with a live preview that plays on hover.
+  let thumbTimer=0;
+  function thumbSettings(id) {return {...I.templateDefaults(id),title:settings.title||I.DEFAULTS.title,font:settings.font==='custom'?'custom':I.templateDefaults(id).font};}
+  function buildPicker() {
+    const grid=$('template-grid');
+    grid.replaceChildren(...Object.entries(I.templates).map(([id,tpl])=>{
+      const card=document.createElement('button');card.type='button';card.className='template-card';card.dataset.template=id;card.dataset.group=tpl.group;
+      card.setAttribute('role','listitem');card.setAttribute('aria-pressed',String(id===settings.template));card.setAttribute('aria-label',tpl.name+' ('+tpl.group+')');
+      const thumb=document.createElement('canvas');thumb.width=384;thumb.height=216;
+      const label=document.createElement('span');label.append(tpl.name);const tag=document.createElement('small');tag.textContent=tpl.group;label.append(tag);
+      card.append(thumb,label);card.thumb=new I.Renderer(thumb,thumbSettings(id));card.thumb.draw(1e9);
+      let raf=0;
+      const stop=()=>{cancelAnimationFrame(raf);card.thumb.draw(1e9);};
+      card.addEventListener('pointerenter',()=>{const start=performance.now(),d=I.duration(card.thumb.settings);
+        const frame=now=>{const t=((now-start)/1000)%(d+.8);card.thumb.draw(Math.min(t,d));raf=requestAnimationFrame(frame);};raf=requestAnimationFrame(frame);});
+      card.addEventListener('pointerleave',stop);
+      card.addEventListener('click',()=>chooseTemplate(id));
+      return card;
+    }));
+    applyFilter();
+  }
+  function refreshThumbs() {clearTimeout(thumbTimer);thumbTimer=setTimeout(()=>document.querySelectorAll('.template-card').forEach(card=>{card.thumb.update(thumbSettings(card.dataset.template));card.thumb.draw(1e9);}),250);}
+  form.addEventListener('input',e=>{if(e.target.name==='title'||e.target.name==='font')refreshThumbs();});
+  let filter='all';
+  function applyFilter() {document.querySelectorAll('.template-card').forEach(card=>card.hidden=filter!=='all'&&card.dataset.group!==filter);}
+  document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{
+    filter=button.dataset.filter;document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));applyFilter();
+  }));
+  async function chooseTemplate(id) {
+    if(!ready||assetBusy||exportAbort||!Object.hasOwn(I.templates,id))return;
+    pause();assetLock(true);status('Loading '+I.templates[id].name+'…');
+    try {
+      const sound=await soundFor(id),before=I.templateDefaults(settings.template),next=I.templateDefaults(id);
+      // Keep the viewer's own words and playback choices; take the new style's look and timing.
+      const keep={title:settings.title,sound:settings.sound,volume:settings.volume,loop:settings.loop,transparent:settings.transparent,backgroundOpacity:settings.backgroundOpacity};
+      if(settings.subtitle!==before.subtitle)keep.subtitle=settings.subtitle;
+      if(settings.showSubtitle!==before.showSubtitle)keep.showSubtitle=settings.showSubtitle;
+      if(settings.font==='custom')keep.font='custom';
+      settings=I.normalize({...next,...keep,template:id});
+      defaultAudio=sound;if(!assets.audioName){assets.audio=sound;settings.audioOffset=0;}
+      renderer.update(settings);syncForm();styleControls();persist();
+      status(I.templates[id].name+' selected. Press Play intro to watch it.');
+      assetLock(false);play(0);
+    }catch(error){status('That style could not load. Check your connection and try again.',true);assetLock(false);}
+  }
   try {
     const saved=localStorage.getItem(storageKey);if(saved)settings=I.normalize(JSON.parse(saved));
   }catch{}
   // Uploads intentionally are not placed in browser storage. A project keeps them.
   if(settings.font==='custom')settings.font='original';
   try {
-    const [font,fontRegular,sound,license]=await Promise.all([E.dataURL('_intros/LiberationSans-Bold.ttf'),E.dataURL('_intros/LiberationSans-Regular.ttf'),E.dataURL('_intros/classic-sting.mp3'),fetch('_intros/FONT-LICENSE.txt').then(r=>{if(!r.ok)throw new Error('Could not load the font license.');return r.text();})]);
+    const [font,fontRegular,sound,license]=await Promise.all([E.dataURL('_intros/LiberationSans-Bold.ttf'),E.dataURL('_intros/LiberationSans-Regular.ttf'),soundFor(settings.template),fetch('_intros/FONT-LICENSE.txt').then(r=>{if(!r.ok)throw new Error('Could not load the font license.');return r.text();})]);
     await E.loadFont(font,'Stremero Original','700 900');await E.loadFont(fontRegular,'Stremero Original','100 600');
     assets={font,fontRegular,audio:sound,fontLicense:license,customFont:null,background:null};defaultAudio=sound;
-    ready=true;renderer.update(settings);cursor=I.duration(settings);syncForm();draw();assetLock(false);
+    ready=true;renderer.update(settings);cursor=I.duration(settings);syncForm();styleControls();buildPicker();draw();assetLock(false);
     $('replay-intro').disabled=false;$('save-project').disabled=false;
     if(!E.videoType()){$('export-video').disabled=true;$('video-hint').textContent='This browser cannot record video. Download HTML to play your intro in OBS or open this page in Chrome or Edge.';}
     status('Original styling loaded. Change any setting, then press Play intro.');
