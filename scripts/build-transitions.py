@@ -242,9 +242,9 @@ def gallery(items):
     chips = ''.join(f'<button class="chip" data-category="{c}" aria-pressed="{"true" if c == "All" else "false"}">{c}</button>' for c in ['All'] + CATEGORIES)
     page = (SITE / 'transitions.html').read_text(encoding='utf-8')
     head, rest = page.split('<div class="filters"', 1)
-    tail = rest.split('<p id="transition-empty"', 1)[1]
+    tail = rest.split('<p class="intro gallery-empty" id="transition-empty"', 1)[1]
     page = (head + '<div class="filters" role="group" aria-label="Transition categories">' + chips + '</div>\n'
-            '<div class="grid" id="transition-grid">' + ''.join(cards) + '</div>\n<p id="transition-empty"' + tail)
+            '<div class="grid" id="transition-grid">' + ''.join(cards) + '</div>\n<p class="intro gallery-empty" id="transition-empty"' + tail)
     page = page.replace('copy a clean link to OBS', 'download it for OBS').replace('Copy its clean link to OBS.', 'Download it and add it to OBS.')
     (SITE / 'transitions.html').write_text(page, encoding='utf-8')
     (SITE / 'transitions-list.js').write_text('// Made by scripts/build-transitions.py. Do not edit by hand.\nwindow.STREMERO_TRANSITIONS='

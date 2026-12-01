@@ -58,7 +58,7 @@ The Halloween themes are a normal category in Browse. Old `?collection=halloween
 
 ## Intro maker
 
-The **Intros** top-menu tab opens `site/intros.html`. **Pick a style** shows every intro as a card (hover to preview, filter by Movie / Cool / Classic):
+The **Intros** top-menu tab opens `site/intros.html`, a gallery laid out like Transitions: one card per intro style with Movie / Cool / Classic chips. A card opens the editor at `site/intro-studio.html?style=<id>`. After adding or renaming a style in `site/intro-renderer.js`, run `python3 scripts/build-intro-gallery.py` (Python Playwright) to rebuild the cards and their pictures in `site/_intros/thumbs/`.
 
 | Group | Styles |
 | --- | --- |
