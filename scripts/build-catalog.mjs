@@ -71,7 +71,7 @@ for (const category of categories) {
 fs.writeFileSync(path.join(root, 'catalog.js'), '// Made by scripts/build-catalog.mjs from the folders in site/. Do not edit by hand.\nwindow.OVERLAYS=' + JSON.stringify(list) + ';\n');
 // A page from the new deployment must never load a browser's older catalogue or styles.
 // Generate these URLs from the built contents, including new folder categories.
-for (const page of ['index.html', 'editor.html', 'transitions.html', 'preview.html', 'intros.html']) {
+for (const page of ['index.html', 'editor.html', 'transitions.html', 'preview.html', 'intros.html', 'intro-studio.html']) {
   const file = path.join(root, page);
   if (!fs.existsSync(file)) continue;
   let html = fs.readFileSync(file, 'utf8');

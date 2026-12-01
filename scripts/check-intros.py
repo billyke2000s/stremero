@@ -35,8 +35,22 @@ async def check(origin, temporary):
         page = await context.new_page()
         errors = []
         page.on('pageerror', lambda e: errors.append(str(e)))
+        # Gallery: one card per style, same chips as Transitions, each card opens the editor.
         await page.goto(origin + '/intros.html')
+        assert await page.get_by_role('link', name='Intros', exact=True).get_attribute('aria-current') == 'page'
+        assert await page.evaluate("[...document.images].every(i=>i.complete&&i.naturalWidth>0)"), 'missing intro picture'
+        cards = await page.locator('.card').count()
+        await page.get_by_role('button', name='Movie', exact=True).click()
+        movie = await page.locator('.card:visible').count()
+        await page.get_by_role('button', name='Cool', exact=True).click()
+        cool = await page.locator('.card:visible').count()
+        await page.get_by_role('button', name='All', exact=True).click()
+        assert movie >= 5 and cool >= 5 and await page.locator('.card:visible').count() == cards, (movie, cool, cards)
+        await page.locator('.card[href$="style=classic"]').click()
+        await page.wait_for_url('**/intro-studio.html?style=classic')
         await page.wait_for_function('!!window.introStudio')
+        assert await page.locator('h1').inner_text() == 'Classic'
+        assert await page.locator('.template-card').count() == 0
         assert await page.get_by_role('link', name='Intros', exact=True).get_attribute('aria-current') == 'page'
         assert await page.evaluate('document.fonts.check(\'700 150px "Stremero Original"\')')
         assert await page.evaluate('introStudio.settings.accent') == '#ff9900'
@@ -135,17 +149,18 @@ async def check(origin, temporary):
         assert await page.get_by_role('link', name='Intros', exact=True).is_visible()
         await page.set_viewport_size({'width': 1440, 'height': 1000})
 
+        async def pick(style):
+            await page.goto(f'{origin}/intro-studio.html?style={style}')
+            await page.wait_for_function(f"window.introStudio && introStudio.settings.template==={json.dumps(style)} && !document.querySelector('#download-html').disabled")
         # Every style: picking it keeps the channel name, loads its own sound and draws a real frame.
         await page.locator('[name=title]').fill('StyleCheck')
         templates = await page.evaluate('Object.keys(StremeroIntro.templates)')
         assert len(templates) >= 11 and templates[0] == 'classic', templates
-        assert await page.locator('.template-card').count() == len(templates)
+        assert len(templates) == cards, (templates, cards)
         for template in templates[1:] + ['classic']:
-            await page.locator(f'.template-card[data-template="{template}"]').click()
-            await page.wait_for_function(f"introStudio.settings.template==={json.dumps(template)} && !document.querySelector('#download-html').disabled")
-            await page.get_by_role('button', name='Pause', exact=True).click()
+            await pick(template)
+            assert await page.locator('h1').inner_text() == await page.evaluate(f'StremeroIntro.templates[{json.dumps(template)}].name')
             assert await page.evaluate('introStudio.settings.title') == 'StyleCheck'
-            assert await page.locator(f'.template-card[data-template="{template}"]').get_attribute('aria-pressed') == 'true'
             assert await page.evaluate('introStudio.assets.audio.startsWith("data:audio/")'), template
             for moment in ['introStudio.settings.lead*.6+.01', 'StremeroIntro.duration(introStudio.settings)*.5', 'StremeroIntro.duration(introStudio.settings)']:
                 lit = await page.evaluate("""m => {
@@ -155,18 +170,10 @@ async def check(origin, temporary):
                 assert lit > 50, (template, moment, lit)
             classic_only = await page.locator('[name=suffix]').is_visible()
             assert classic_only == (template == 'classic'), template
-        assert await page.locator('#audio-name').inner_text() == 'Classic drum sting'
-        await page.locator('[data-filter=Movie]').click()
-        movie = await page.locator('.template-card:visible').count()
-        await page.locator('[data-filter=Cool]').click()
-        cool = await page.locator('.template-card:visible').count()
-        await page.locator('[data-filter=all]').click()
-        assert movie >= 5 and cool >= 5, (movie, cool)
+        assert await page.locator('#audio-name').text_content() == 'Classic drum sting'
 
         # A new style exports offline with its own sound, and a project remembers the style.
-        await page.locator('.template-card[data-template="neon"]').click()
-        await page.wait_for_function("introStudio.settings.template==='neon' && !document.querySelector('#download-html').disabled")
-        await page.get_by_role('button', name='Pause', exact=True).click()
+        await pick('neon')
         async with page.expect_download() as downloaded:
             await page.locator('#download-html').click()
         neon_path = temporary / 'neon.html'
@@ -186,15 +193,11 @@ async def check(origin, temporary):
         neon_project = temporary / 'neon.json'
         await (await downloaded.value).save_as(neon_project)
         assert json.loads(neon_project.read_text())['settings']['template'] == 'neon'
-        await page.locator('.template-card[data-template="classic"]').click()
-        await page.wait_for_function("introStudio.settings.template==='classic' && !document.querySelector('#download-html').disabled")
-        await page.get_by_role('button', name='Pause', exact=True).click()
+        await pick('classic')
         await page.locator('#load-project').set_input_files(str(neon_project))
         await page.wait_for_function("introStudio.settings.template==='neon'")
-        assert await page.locator('#audio-name').inner_text() == 'Neon buzz'
-        await page.locator('.template-card[data-template="classic"]').click()
-        await page.wait_for_function("introStudio.settings.template==='classic' && !document.querySelector('#download-html').disabled")
-        await page.get_by_role('button', name='Pause', exact=True).click()
+        assert await page.locator('#audio-name').text_content() == 'Neon buzz'
+        await pick('classic')
         await page.locator('#reset-intro').click()
 
         # Real capture, not a mocked recorder: verify both tracks and decoded size.
@@ -236,7 +239,7 @@ async def check(origin, temporary):
 
 
 if __name__ == '__main__':
-    for name in ['index.html','transitions.html','preview.html','editor.html']:
+    for name in ['index.html','transitions.html','preview.html','editor.html','intro-studio.html']:
         assert 'href="intros.html"' in (SITE / name).read_text(), name
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=SITE))
     threading.Thread(target=server.serve_forever, daemon=True).start()

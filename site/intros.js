@@ -91,7 +91,7 @@
     $('template-badge').textContent=tpl.name+' · editable';
     const marks=classic?classicMarkers:[['Start',0],['Build-up',settings.lead*.6],['Reveal',settings.lead+settings.reveal*.35],['Title',I.duration(settings)]];
     $('stage-markers').replaceChildren(...marks.map(([label,at])=>{const b=document.createElement('button');b.type='button';b.dataset.stage=at;b.textContent=label;return b;}));
-    document.querySelectorAll('.template-card').forEach(card=>card.setAttribute('aria-pressed',String(card.dataset.template===id)));
+    $('studio-title').textContent=tpl.name;$('studio-group').textContent=tpl.group.toUpperCase()+' INTRO';document.title=tpl.name+' intro — Stremero';
     if(!assets.audioName)$('audio-name').textContent=soundName();
   }
   $('fullscreen-intro').addEventListener('click',()=>{$('preview-surface').requestFullscreen?.().catch(()=>status('Fullscreen is unavailable in this browser.',true));});
@@ -169,35 +169,7 @@
   });
   $('cancel-export').addEventListener('click',()=>exportAbort?.abort());
   window.addEventListener('pagehide',()=>{pause();exportAbort?.abort();audio.context?.close();});
-  // Style picker: a card per template with a live preview that plays on hover.
-  let thumbTimer=0;
-  function thumbSettings(id) {return {...I.templateDefaults(id),title:settings.title||I.DEFAULTS.title,font:settings.font==='custom'?'custom':I.templateDefaults(id).font};}
-  function buildPicker() {
-    const grid=$('template-grid');
-    grid.replaceChildren(...Object.entries(I.templates).map(([id,tpl])=>{
-      const card=document.createElement('button');card.type='button';card.className='template-card';card.dataset.template=id;card.dataset.group=tpl.group;
-      card.setAttribute('role','listitem');card.setAttribute('aria-pressed',String(id===settings.template));card.setAttribute('aria-label',tpl.name+' ('+tpl.group+')');
-      const thumb=document.createElement('canvas');thumb.width=384;thumb.height=216;
-      const label=document.createElement('span');label.append(tpl.name);const tag=document.createElement('small');tag.textContent=tpl.group;label.append(tag);
-      card.append(thumb,label);card.thumb=new I.Renderer(thumb,thumbSettings(id));card.thumb.draw(1e9);
-      let raf=0;
-      const stop=()=>{cancelAnimationFrame(raf);card.thumb.draw(1e9);};
-      card.addEventListener('pointerenter',()=>{const start=performance.now(),d=I.duration(card.thumb.settings);
-        const frame=now=>{const t=((now-start)/1000)%(d+.8);card.thumb.draw(Math.min(t,d));raf=requestAnimationFrame(frame);};raf=requestAnimationFrame(frame);});
-      card.addEventListener('pointerleave',stop);
-      card.addEventListener('click',()=>chooseTemplate(id));
-      return card;
-    }));
-    applyFilter();
-  }
-  function refreshThumbs() {clearTimeout(thumbTimer);thumbTimer=setTimeout(()=>document.querySelectorAll('.template-card').forEach(card=>{card.thumb.update(thumbSettings(card.dataset.template));card.thumb.draw(1e9);}),250);}
-  form.addEventListener('input',e=>{if(e.target.name==='title'||e.target.name==='font')refreshThumbs();});
-  let filter='all';
-  function applyFilter() {document.querySelectorAll('.template-card').forEach(card=>card.hidden=filter!=='all'&&card.dataset.group!==filter);}
-  document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{
-    filter=button.dataset.filter;document.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));applyFilter();
-  }));
-  async function chooseTemplate(id) {
+  async function chooseTemplate(id,autoplay=true) {
     if(!ready||assetBusy||exportAbort||!Object.hasOwn(I.templates,id))return;
     pause();assetLock(true);status('Loading '+I.templates[id].name+'…');
     try {
@@ -211,7 +183,7 @@
       defaultAudio=sound;if(!assets.audioName){assets.audio=sound;settings.audioOffset=0;}
       renderer.update(settings);syncForm();styleControls();persist();
       status(I.templates[id].name+' selected. Press Play intro to watch it.');
-      assetLock(false);play(0);
+      assetLock(false);if(autoplay)play(0);else{cursor=I.duration(settings);draw();}
     }catch(error){status('That style could not load. Check your connection and try again.',true);assetLock(false);}
   }
   try {
@@ -223,11 +195,14 @@
     const [font,fontRegular,sound,license]=await Promise.all([E.dataURL('_intros/LiberationSans-Bold.ttf'),E.dataURL('_intros/LiberationSans-Regular.ttf'),soundFor(settings.template),fetch('_intros/FONT-LICENSE.txt').then(r=>{if(!r.ok)throw new Error('Could not load the font license.');return r.text();})]);
     await E.loadFont(font,'Stremero Original','700 900');await E.loadFont(fontRegular,'Stremero Original','100 600');
     assets={font,fontRegular,audio:sound,fontLicense:license,customFont:null,background:null};defaultAudio=sound;
-    ready=true;renderer.update(settings);cursor=I.duration(settings);syncForm();styleControls();buildPicker();draw();assetLock(false);
+    ready=true;renderer.update(settings);cursor=I.duration(settings);syncForm();styleControls();draw();assetLock(false);
     $('replay-intro').disabled=false;$('save-project').disabled=false;
     if(!E.videoType()){$('export-video').disabled=true;$('video-hint').textContent='This browser cannot record video. Download HTML to play your intro in OBS or open this page in Chrome or Edge.';}
     status('Original styling loaded. Change any setting, then press Play intro.');
     // A small read-only surface also lets the browser checks inspect exported output.
     window.introStudio={get settings(){return {...settings};},get assets(){return {...assets};},renderer};
+    // The gallery opens this page as intro-studio.html?style=<id>.
+    const wanted=new URLSearchParams(location.search).get('style');
+    if(wanted&&Object.hasOwn(I.templates,wanted)&&wanted!==settings.template)await chooseTemplate(wanted,false);
   }catch(error){status(error.message||'The intro assets could not load. Please reload.',true);}
 })();
