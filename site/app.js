@@ -5,6 +5,7 @@ const $ = id => document.getElementById(id);
 const overlays = window.OVERLAYS || [];
 // categories are the folders of the site (catalog.js is made from them), in the order the folder scan gives
 const CATEGORIES = ['All', ...new Set(overlays.map(o => o.category))];
+const FEATURED = ['Basic/Cosy Cafe/', 'Originals/Bodycam/', 'Fancy/Synthwave Horizon/', 'Ornate/Gilded Baroque/'];
 const HANDLE_KEYS = ['youtube', 'tiktok', 'twitch'];
 const SKIP_GENERIC = ['widgetName', 'streamerName', 'youtube', 'tiktok', 'twitch', 'bgImage', 'bgOpacity', 'gameX', 'gameY', 'gameW', 'gameH', 'gameRadius', 'gameFrame', 'cutCam'];
 const ANNOTATION = /^([ \t]*)(--[\w-]+)[ \t]*:[ \t]*([^;]+?)[ \t]*;[ \t]*\/\*[ \t]*@(color)[ \t]+([^*@]+?)[ \t]*(?:@key[ \t]+(\w+)[ \t]*)?\*\//gm;
@@ -124,25 +125,33 @@ function cardBackground(item) {
   return layer;
 }
 function buildGallery() {
-  const groups = {};
-  overlays.forEach(o => { (groups[o.category] = groups[o.category] || []).push(o); });
   const saved = store.get('overlay-filter');
   let active = CATEGORIES.includes(saved) ? saved : 'All', query = '';
   let seasonal = false;
+  let showGrid = store.get('overlay-gallery-grid') === true;
+  const gridToggle = $('gallery-grid-toggle');
+  const applyBackdrop = () => {
+    $('gallery').classList.toggle('sample-backdrop', !showGrid);
+    gridToggle.setAttribute('aria-pressed', String(showGrid));
+  };
+  gridToggle.addEventListener('click', () => {
+    showGrid = !showGrid;
+    store.set('overlay-gallery-grid', showGrid);
+    applyBackdrop();
+  });
+  applyBackdrop();
   const renderGrid = () => {
     $('grid').replaceChildren();
     const list = overlays.filter(o => (!seasonal || o.category === 'Christmas') && (active === 'All' || o.category === active) && matches(o, query));
-    if (!seasonal && active === 'All' && !query) {
-      $('grid').append(el('a', { className: 'card build-card', href: 'editor.html' },
-        el('div', { className: 'thumbnail build-thumb' }, el('span', { textContent: '✚' }), el('strong', { textContent: 'Open the editor' })),
-        el('h2', { textContent: 'Build your own in the editor' }), el('p', { textContent: 'Drag parts from any overlay onto your canvas, move, resize and recolour them' })));
-    }
-    list.forEach(item => {
+    const isHome = !seasonal && active === 'All' && !query;
+    const featured = isHome ? FEATURED.map(path => list.find(item => item.path === path)).filter(Boolean) : [];
+    const ordered = [...featured, ...list.filter(item => !featured.includes(item))];
+    ordered.forEach(item => {
       const image = el('div', { className: 'thumbnail' });
       if (bgURL) image.append(cardBackground(item));
       image.append(thumb(item, ''), el('span', { className: 'tag', textContent: item.category }));
       const card = el('a', { className: 'card', href: linkTo(item) }, image, el('h2', { textContent: item.name }),
-        el('p', { textContent: (item.fields ? 'StreamElements · Background image · Name + socials' : 'StreamElements overlay') + (item.scenes && item.scenes.length ? ' · ' + (item.scenes.length + 1) + ' scenes' : '') }));
+        el('p', { textContent: item.scenes?.length ? (item.scenes.length + 1) + ' scenes · StreamElements' : 'StreamElements overlay' }));
       $('grid').append(card); scenePreview(card, item);
     });
     $('empty').hidden = list.length > 0;
@@ -202,7 +211,7 @@ function updateBgBar() {
   $('gallery-bg-thumb').style.backgroundImage = bgURL ? 'url("' + bgURL + '")' : '';
   $('gallery-bg-remove').hidden = !bgURL;
   $('gallery-bg-add').textContent = bgURL ? 'Change background' : 'Add background image';
-  $('gallery-bg-text').textContent = bgURL ? 'Your background is shown on every preview, cut out where each overlay’s game window and webcam go.' : 'No background. Previews show the see-through grid. Add an image to see it behind every overlay.';
+  $('gallery-bg-text').textContent = bgURL ? 'Your image is previewed around the game and webcam areas.' : 'Preview overlays over a sample backdrop, or add your own image.';
 }
 async function backgroundChanged() {
   await refreshBgURL();
@@ -570,6 +579,11 @@ async function openOverlay(item) {
   document.querySelectorAll('.side-link').forEach(a => { const on = a.title === item.name; a.classList.toggle('selected', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   $('gallery').hidden = true; $('watch').hidden = false; $('brand').textContent = item.name; document.title = item.name + ' — Stremero';
   $('stream-title').textContent = item.name + (item.sceneLabel ? ' · ' + item.sceneLabel : '') + '';
+  const base = item.base || item;
+  const editorParams = new URLSearchParams({ from: base.path.replace(/\/$/, ''), scene: item.scene || 'main' });
+  $('open-editor').hidden = !item.editor;
+  $('open-editor').href = 'editor.html?' + editorParams;
+  $('use-overlay').disabled = true;
   renderSceneTabs(item); renderKit(item);
   let loaded;
   try { [loaded] = await Promise.all([loadFiles(item), loadSavedBackground()]); }
@@ -579,8 +593,7 @@ async function openOverlay(item) {
   fieldDefs = files.fields || {};
   values = loadValues(storeKey(item));
   buildCustomise(); renderPreview(); setName(streamerName, true);
-  $('open-editor').hidden = !item.editor;
-  $('open-editor').href = 'editor.html?from=' + encodeURIComponent(item.name);
+  $('use-overlay').disabled = false;
 }
 function renderSceneTabs(item) {
   const base = item.base || item, nav = $('scene-tabs');
@@ -634,9 +647,7 @@ $('use-overlay').addEventListener('click', () => {
   if (!selected || !files) return;
   closePicker();
   const code = [['HTML', 'HTML tab', personalise(files.html)], ['CSS', 'CSS tab', buildCSS()], ['JavaScript', 'JS tab', files.js], ['Fields', 'FIELDS tab', buildFields()]];
-  $('code-title').textContent = 'Use ' + selected.name + (selected.sceneLabel ? ' · ' + selected.sceneLabel : '');
-  const changed = Object.keys(values).length;
-  $('code-name').textContent = 'Personalised for ' + streamerName + (changed ? ' · ' + changed + ' setting' + (changed > 1 ? 's' : '') + ' changed' : '');
+  $('code-name').textContent = selected.name + ' · ' + (selected.sceneLabel || 'Gameplay') + ' · ' + streamerName;
   $('size-note').hidden = !bgImage;
   $('size-note').textContent = 'Your background image is not in this code (that keeps it small). After pasting, open the widget’s settings in StreamElements and upload the same image under “Background & game window › Background image”.';
   $('code-panels').replaceChildren();
@@ -647,8 +658,8 @@ $('use-overlay').addEventListener('click', () => {
       try {
         if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('Clipboard unavailable');
         await navigator.clipboard.writeText(area.value);
-        copy.textContent = 'Copied!'; $('copy-status').textContent = label + ' copied. Paste it into the ' + tab + ' in StreamElements.';
-        setTimeout(() => { copy.textContent = 'Copy ' + label; }, 2000);
+        copy.textContent = 'Copy ' + label + ' again';
+        $('copy-status').textContent = label + ' copied. Paste it into the ' + tab + ' in StreamElements.';
       } catch (e) {
         area.focus(); area.select(); area.setSelectionRange(0, area.value.length);
         $('copy-status').textContent = 'Automatic copying is unavailable. The ' + label + ' code is selected: press Ctrl+C (Cmd+C on Mac), then paste into the ' + tab + '.';

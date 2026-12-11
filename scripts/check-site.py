@@ -71,8 +71,64 @@ async def check_pages(cat):
             ok = await ed.evaluate("()=>typeof design!=='undefined' && design && design.scenes && design.scenes.main.elements.length>0")
             if not ok: problems.append(f'editor: {it["name"]} did not open')
             if eerrs: problems.append(f'editor: {it["name"]}: script error {eerrs[:2]}')
+        await check_overlay_workflow(b, cat)
         await b.close()
         return n
+
+async def check_overlay_workflow(browser, catalog):
+    overlay = next((item for item in catalog if item["editor"] and item["scenes"]), None)
+    if overlay is None:
+        return
+    scene = overlay["scenes"][0]
+    page = await browser.new_page(viewport={"width": 1280, "height": 720})
+    try:
+        url = f'http://127.0.0.1:{PORT}/index.html'
+        await page.goto(url)
+        grid = page.get_by_role("button", name="Transparency grid")
+        assert await grid.get_attribute("aria-pressed") == "false", "Gallery should start with the sample backdrop"
+        await grid.click()
+        await page.reload()
+        assert await grid.get_attribute("aria-pressed") == "true", "Gallery should remember the transparency grid"
+
+        query = urllib.parse.urlencode({"overlay": overlay["path"].rstrip("/"), "scene": scene["id"]})
+        await page.goto(f"{url}?{query}")
+        await page.get_by_role("link", name="Open in editor").wait_for()
+        await page.wait_for_function("document.querySelector('#open-editor').href.includes('scene=')")
+        await page.locator("#use-overlay").click()
+        assert await page.locator("#code-dialog li").count() >= 3, "Missing setup steps"
+        assert await page.locator("#code-panels textarea").count() == 4, "Missing StreamElements code tabs"
+        await page.locator("#close-code").click()
+
+        editor_link = await page.locator("#open-editor").get_attribute("href")
+        await page.locator("#open-editor").click()
+        active = page.locator('#scene-tabs [aria-selected="true"]')
+        await page.wait_for_function(
+            "(label) => document.querySelector('#scene-tabs [aria-selected=true]')?.textContent === label",
+            arg=scene["label"],
+        )
+        assert await active.inner_text() == scene["label"], "Editor did not open on the requested scene"
+        await page.locator("#copy").click()
+        assert scene["label"] in await page.locator("#code-sub").inner_text(), "Editor export uses the wrong scene"
+        assert await page.locator("#code-panels textarea").count() == 4, "Editor is missing StreamElements code tabs"
+        await page.locator("#close-code").click()
+        await page.evaluate("""() => {
+            const draft = JSON.parse(localStorage.getItem('overlay-editor'));
+            draft.scenes[draft.scene].elements = [];
+            localStorage.setItem('overlay-editor', JSON.stringify(draft));
+        }""")
+        await page.goto(urllib.parse.urljoin(url, editor_link))
+        await page.wait_for_function(
+            "(label) => document.querySelector('#scene-tabs [aria-selected=true]')?.textContent === label",
+            arg=scene["label"],
+        )
+        assert await page.evaluate("design.scenes[design.scene].elements.length") == 0, "Opening the scene reset the editor draft"
+        for width in (1280, 390):
+            await page.set_viewport_size({"width": width, "height": 720})
+            assert await page.locator("#scene-tabs").evaluate(
+                "tabs => tabs.scrollWidth <= tabs.clientWidth"
+            ), f"Editor scene tabs are clipped at {width}px"
+    finally:
+        await page.close()
 
 def main():
     cat = json.loads(re.search(r'window.OVERLAYS=(.*);\s*$', open(os.path.join(SITE, 'catalog.js'), encoding='utf-8').read(), re.S).group(1))

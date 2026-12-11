@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stremero: free stream overlays</title><meta name="description" content="Free stream overlays for Twitch and YouTube: 40+ designs, each with Gameplay, Starting soon, Be right back, Ending and Just Chatting scenes and a scene transition. Customise colours and copy into StreamElements."><meta property="og:type" content="website"><meta property="og:site_name" content="Stremero"><meta property="og:title" content="Stremero: free stream overlays"><meta property="og:description" content="40+ free overlays with every scene and a scene transition. Customise, then copy into StreamElements."><meta property="og:image" content="https://stremero.pages.dev/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#9146ff"><link rel="stylesheet" href="site.css?v=c911bcdd0a66"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%239146ff'/%3E%3Cpath d='M8 10h16v12H8z' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stremero: free stream overlays</title><meta name="description" content="Free stream overlays for Twitch and YouTube: 40+ designs, each with Gameplay, Starting soon, Be right back, Ending and Just Chatting scenes and a scene transition. Customise colours and copy into StreamElements."><meta property="og:type" content="website"><meta property="og:site_name" content="Stremero"><meta property="og:title" content="Stremero: free stream overlays"><meta property="og:description" content="40+ free overlays with every scene and a scene transition. Customise, then copy into StreamElements."><meta property="og:image" content="https://stremero.pages.dev/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#9146ff"><link rel="stylesheet" href="site.css?v=b1382d7d1532"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%239146ff'/%3E%3Cpath d='M8 10h16v12H8z' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E"></head>
 <body>
 <header class="topbar"><a class="brand" id="brand" href="index.html">Stremero</a><a href="index.html" class="browse">Browse</a><a href="index.html?collection=christmas" class="browse christmas-link">Christmas</a><a href="editor.html" class="browse editor-link">✎ Editor</a><a href="transitions.html" class="browse">Transitions</a><a class="browse" href="intros.html">Intros</a></header>
 
@@ -10,6 +10,7 @@
  </div>
  <div class="bg-bar" id="gallery-bg"><span id="gallery-bg-thumb" class="bg-thumb" aria-hidden="true"></span><p id="gallery-bg-text" class="small"></p>
   <input type="file" id="gallery-bg-file" class="sr-only" accept="image/png,image/jpeg,image/webp">
+  <button type="button" id="gallery-grid-toggle" aria-pressed="false">Transparency grid</button>
   <label for="gallery-bg-file" id="gallery-bg-add" class="button-like" tabindex="0">Add background image</label>
   <button type="button" id="gallery-bg-remove" class="danger" hidden>Remove background</button></div>
  <div id="filters" class="filters" role="group" aria-label="Filter overlays"></div>
@@ -26,7 +27,7 @@
    <div class="simple-row"><label for="name-input">Your name</label><input id="name-input" maxlength="32" autocomplete="off" spellcheck="false" placeholder="Your cool name"></div>
    <div class="simple-row top" id="fields-block"><span class="label">Socials</span><div id="field-list" class="field-list socials-list"></div></div>
    <div class="simple-row top"><span class="label">Colours</span><div id="colour-list" class="colour-list"></div></div>
-   <div class="simple-actions"><button type="button" id="use-overlay" class="download">⧉ Copy to StreamElements</button><a id="open-editor" class="edit-btn" href="editor.html">✎ Open in editor</a></div>
+   <div class="simple-actions"><button type="button" id="use-overlay" class="download">Set up in StreamElements</button><a id="open-editor" class="edit-btn" href="editor.html">✎ Open in editor</a></div>
   </section>
   <details class="more" id="more">
    <summary>More settings <small>background, game window, chat, alerts, goal…</small></summary>
@@ -66,15 +67,19 @@
 </div>
 
 <dialog id="code-dialog" aria-labelledby="code-title">
-<div class="code-top"><div><h2 id="code-title">Use this overlay</h2><p id="code-name"></p></div><button id="close-code" type="button" aria-label="Close overlay code">Close ✕</button></div>
-<p class="code-help">In StreamElements, add a <strong>Custom Widget</strong> to a 1920 × 1080 overlay. Open its code editor and replace each tab (HTML, CSS, JS and FIELDS) with the matching box below. Set the widget to 1920 × 1080 at X=0, Y=0, then save.</p>
+<div class="code-top"><div><h2 id="code-title">Set up in StreamElements</h2><p id="code-name"></p></div><button id="close-code" type="button" aria-label="Close setup">Close ✕</button></div>
+<ol class="code-help">
+ <li>Create a 1920 × 1080 overlay in StreamElements for this scene. Add a <strong>Custom Widget</strong> and set it to 1920 × 1080 at X=0, Y=0.</li>
+ <li>Open the widget’s code editor, paste the four snippets below into their matching tabs, and save.</li>
+ <li>Add the StreamElements overlay URL to the matching OBS scene as a <strong>Browser Source</strong> above your captures.</li>
+</ol>
 <p id="size-note" class="size-note" hidden></p>
 <div id="res-slot"></div>
 <p id="copy-status" role="status" aria-live="polite"></p>
 <div id="code-panels"></div>
-<details open><summary>Overlay setup instructions</summary><pre id="overlay-instructions"></pre></details>
+<details><summary>Detailed instructions for this overlay</summary><pre id="overlay-instructions"></pre></details>
 </dialog>
 <div id="status" role="status" class="status" hidden></div>
-<script src="catalog.js?v=13595e679094"></script><script src="resolution.js?v=1850a9bf74"></script><script src="app.js?v=39a732bb01"></script>
+<script src="catalog.js?v=13595e679094"></script><script src="resolution.js?v=1850a9bf74"></script><script src="app.js?v=834f6f2cd1bb"></script>
 </body></html>
 
