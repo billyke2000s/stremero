@@ -128,18 +128,6 @@ function buildGallery() {
   const saved = store.get('overlay-filter');
   let active = CATEGORIES.includes(saved) ? saved : 'All', query = '';
   let seasonal = false;
-  let showGrid = store.get('overlay-gallery-grid') === true;
-  const gridToggle = $('gallery-grid-toggle');
-  const applyBackdrop = () => {
-    $('gallery').classList.toggle('sample-backdrop', !showGrid);
-    gridToggle.setAttribute('aria-pressed', String(showGrid));
-  };
-  gridToggle.addEventListener('click', () => {
-    showGrid = !showGrid;
-    store.set('overlay-gallery-grid', showGrid);
-    applyBackdrop();
-  });
-  applyBackdrop();
   const renderGrid = () => {
     $('grid').replaceChildren();
     const list = overlays.filter(o => (!seasonal || o.category === 'Christmas') && (active === 'All' || o.category === active) && matches(o, query));
@@ -211,7 +199,7 @@ function updateBgBar() {
   $('gallery-bg-thumb').style.backgroundImage = bgURL ? 'url("' + bgURL + '")' : '';
   $('gallery-bg-remove').hidden = !bgURL;
   $('gallery-bg-add').textContent = bgURL ? 'Change background' : 'Add background image';
-  $('gallery-bg-text').textContent = bgURL ? 'Your image is previewed around the game and webcam areas.' : 'Preview overlays over a sample backdrop, or add your own image.';
+  $('gallery-bg-text').textContent = bgURL ? 'Your image is previewed around the game and webcam areas.' : 'The grid shows transparent areas. Add your own image to preview it with the overlays.';
 }
 async function backgroundChanged() {
   await refreshBgURL();

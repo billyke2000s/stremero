@@ -15,7 +15,7 @@ button.download{border:0;cursor:pointer;font-family:inherit}button.download:focu
 .thumbnail>img{display:block}
 /* ---------- player backdrops: the overlay itself is transparent ---------- */
 .player iframe{color-scheme:normal;background:transparent}
-.player[data-backdrop="game"],.sample-backdrop .thumbnail{background:
+.player[data-backdrop="game"]{background:
   radial-gradient(ellipse at 50% 120%,#2f6b3f 0 38%,transparent 39%),
   radial-gradient(ellipse at 15% 110%,#3a7d4a 0 30%,transparent 31%),
   radial-gradient(ellipse at 85% 115%,#2c5f3a 0 32%,transparent 33%),
@@ -95,7 +95,6 @@ button.download{border:0;cursor:pointer;font-family:inherit}button.download:focu
 .bg-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#18181b;border:1px solid #2c2c32;border-radius:8px;padding:10px 12px;margin:0 0 16px}
 .bg-bar .bg-thumb{width:96px;height:54px}
 .bg-bar p{flex:1;min-width:200px;margin:0}
-#gallery-grid-toggle[aria-pressed="true"]{background:#6342a2;color:#fff}
 #use-overlay:disabled{opacity:.55;cursor:default}
 #code-dialog .code-help{padding-left:22px}
 #code-dialog .code-help li+li{margin-top:5px}

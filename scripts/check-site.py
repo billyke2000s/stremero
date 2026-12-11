@@ -84,11 +84,8 @@ async def check_overlay_workflow(browser, catalog):
     try:
         url = f'http://127.0.0.1:{PORT}/index.html'
         await page.goto(url)
-        grid = page.get_by_role("button", name="Transparency grid")
-        assert await grid.get_attribute("aria-pressed") == "false", "Gallery should start with the sample backdrop"
-        await grid.click()
-        await page.reload()
-        assert await grid.get_attribute("aria-pressed") == "true", "Gallery should remember the transparency grid"
+        background = await page.locator("#grid .thumbnail").first.evaluate("thumb => getComputedStyle(thumb).backgroundImage")
+        assert background.startswith("repeating-conic-gradient"), "Gallery should show the transparency grid"
 
         query = urllib.parse.urlencode({"overlay": overlay["path"].rstrip("/"), "scene": scene["id"]})
         await page.goto(f"{url}?{query}")
