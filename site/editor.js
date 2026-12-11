@@ -473,6 +473,21 @@ function hit(p) {
   for (let i = list.length - 1; i >= 0; i--) { const e = list[i]; if (!e.hidden && e.kind === 'decor' && (e.w < 1880 || e.h < 1040) && inside(e, p)) return e.id; }
   return null;
 }
+const mobileEditor = matchMedia('(max-width: 820px)');
+function placeEditorControls() {
+  const controls = $('ed-view-actions');
+  if (mobileEditor.matches) $('ed-mobile-actions').append(controls);
+  else $('ed-top-actions').prepend(controls);
+}
+function selectEditorPanel(panel) {
+  document.body.dataset.editorPanel = panel;
+  $('mobile-library').setAttribute('aria-pressed', String(panel === 'library'));
+  $('mobile-customise').setAttribute('aria-pressed', String(panel === 'customise'));
+}
+mobileEditor.addEventListener('change', placeEditorControls);
+placeEditorControls();
+$('mobile-library').addEventListener('click', () => selectEditorPanel('library'));
+$('mobile-customise').addEventListener('click', () => selectEditorPanel('customise'));
 function select(id) { selId = id; renderSelection(); renderRight(); renderLayers(); }
 
 /* dragging */
@@ -482,6 +497,7 @@ $('sel-layer').addEventListener('pointerdown', ev => {
   if (ev.button !== 0 || ev.target.closest('.h,.rot')) return;
   const p = toModel(ev); const id = hit(p);
   select(id); $('sel-layer').focus({ preventScroll: true });
+  if (id && mobileEditor.matches) selectEditorPanel('customise');
   const t = target(); if (!t || (t.locked)) return;
   drag = { mode: 'move', before: snapshot(), p0: p, x0: t.x, y0: t.y, id: ev.pointerId, moved: false };
   post({ action: 'dragstart', id: selId });

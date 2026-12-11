@@ -131,11 +131,25 @@ async def check_overlay_workflow(browser, catalog):
             arg=scene["label"],
         )
         assert await page.evaluate("design.scenes[design.scene].elements.length") == 0, "Opening the scene reset the editor draft"
-        for width in (1280, 390):
-            await page.set_viewport_size({"width": width, "height": 720})
+        in_viewport = """el => {
+            const r = el.getBoundingClientRect();
+            return r.width > 0 && r.height > 0 && r.top >= 0 && r.bottom <= innerHeight
+                && r.left >= 0 && r.right <= innerWidth;
+        }"""
+        for width, height in ((1280, 720), (390, 844), (320, 568), (667, 375)):
+            await page.set_viewport_size({"width": width, "height": height})
             assert await page.locator("#scene-tabs").evaluate(
                 "tabs => tabs.scrollWidth <= tabs.clientWidth"
             ), f"Editor scene tabs are clipped at {width}px"
+            assert await page.locator("#save-project").evaluate(in_viewport), f"Save project is offscreen at {width}px"
+            if width <= 820:
+                await page.locator("#mobile-customise").click()
+                await page.locator("#ed-right").wait_for()
+                assert not await page.locator("#ed-left").is_visible()
+                await page.locator("#mobile-library").click()
+                await page.locator("#ed-left").wait_for()
+                assert not await page.locator("#ed-right").is_visible()
+                assert await page.locator("#canvas").evaluate(in_viewport), f"Canvas is offscreen at {width}px"
     finally:
         await page.close()
 

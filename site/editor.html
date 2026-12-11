@@ -1,20 +1,24 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Overlay editor — Stremero</title><meta name="description" content="Free stream overlays for Twitch and YouTube: 40+ designs, each with Gameplay, Starting soon, Be right back, Ending and Just Chatting scenes and a scene transition. Customise colours and copy into StreamElements."><meta property="og:type" content="website"><meta property="og:site_name" content="Stremero"><meta property="og:title" content="Stremero overlay editor"><meta property="og:description" content="40+ free overlays with every scene and a scene transition. Customise, then copy into StreamElements."><meta property="og:image" content="https://stremero.pages.dev/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#9146ff">
-<link rel="stylesheet" href="editor.css?v=73fa1c409e80">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Overlay editor — Stremero</title><meta name="description" content="Free stream overlays for Twitch and YouTube: 40+ designs, each with Gameplay, Starting soon, Be right back, Ending and Just Chatting scenes and a scene transition. Customise colours and copy into StreamElements."><meta property="og:type" content="website"><meta property="og:site_name" content="Stremero"><meta property="og:title" content="Stremero overlay editor"><meta property="og:description" content="40+ free overlays with every scene and a scene transition. Customise, then copy into StreamElements."><meta property="og:image" content="https://stremero.pages.dev/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#9146ff">
+<link rel="stylesheet" href="editor.css?v=e97861b5ebe1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%239146ff'/%3E%3Cpath d='M8 10h16v12H8z' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E"></head>
-<body>
+<body data-editor-panel="library">
 <header class="ed-top">
- <a href="index.html" class="ed-back" title="Back to the overlay gallery">‹ Gallery</a>
- <a href="transitions.html" class="ed-back">Transitions</a>
- <a href="intros.html" class="ed-back">Intros</a>
- <strong class="ed-brand">Overlay editor</strong>
+ <nav class="ed-links" aria-label="Stremero">
+  <a href="index.html" class="ed-back" title="Back to the overlay gallery">‹ Gallery</a>
+  <a href="transitions.html" class="ed-back">Transitions</a>
+  <a href="intros.html" class="ed-back">Intros</a>
+  <strong class="ed-brand">Overlay editor</strong>
+ </nav>
  <nav class="scene-tabs" id="scene-tabs" aria-label="Scenes"></nav>
- <div class="ed-top-actions">
+ <div class="ed-top-actions" id="ed-top-actions">
+  <div class="ed-view-actions" id="ed-view-actions" role="group" aria-label="Canvas controls">
   <button type="button" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button>
   <button type="button" id="redo" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button>
   <button type="button" id="play" aria-pressed="false" title="Play the chat and alerts like they will look live">▶ Preview</button>
   <button type="button" id="backdrop" title="Switch the background behind the canvas">▦ Grid</button>
   <button type="button" id="new-design" class="ghost">New design</button>
+  </div>
   <button type="button" id="save-project" class="ghost" disabled>Save project</button>
   <button type="button" id="open-project" class="ghost" disabled>Open project</button>
   <input type="file" id="load-project" accept="application/json,.json" hidden>
@@ -22,7 +26,7 @@
  </div>
 </header>
 
-<aside class="ed-left" aria-label="Library">
+<aside class="ed-left" id="ed-left" aria-label="Library">
  <div class="tabs" role="tablist"><button role="tab" id="tab-parts" aria-selected="true">Parts</button><button role="tab" id="tab-uploads" aria-selected="false">Uploads</button><button role="tab" id="tab-layers" aria-selected="false">Layers</button></div>
  <section id="pane-parts" class="pane">
   <label for="lib-search" class="sr-only">Search overlays</label>
@@ -50,9 +54,14 @@
    <div class="sel-layer" id="sel-layer" tabindex="0" aria-label="Canvas: click a part to select it. Arrow keys move the selected part."></div>
   </div>
  </div>
+ <div class="ed-mobile-actions" id="ed-mobile-actions"></div>
  <div class="ed-status" id="ed-status"><span id="pos-readout"></span><span class="grow"></span><span class="hint">Drag to move · 8 handles resize · top dot rotates · Shift+corner zooms contents · Alt turns snapping off</span></div>
 </main>
 
+<nav class="ed-mobile-panels" aria-label="Editor panels">
+ <button type="button" id="mobile-library" aria-controls="ed-left" aria-pressed="true">Library</button>
+ <button type="button" id="mobile-customise" aria-controls="ed-right" aria-pressed="false">Customise</button>
+</nav>
 <aside class="ed-right" id="ed-right" aria-label="Customise"></aside>
 
 <div id="picker" class="picker" role="dialog" aria-labelledby="picker-title" hidden>
@@ -80,6 +89,6 @@
  <details><summary>Detailed instructions and capture positions</summary><pre id="code-help"></pre></details>
 </dialog>
 <div id="toast" class="toast" role="status" hidden></div>
-<script src="catalog.js?v=5a247916ea8d"></script><script src="resolution.js?v=1850a9bf74"></script><script src="project-files.js?v=b2ac559247a5"></script><script src="editor.js?v=8c956361f910"></script>
+<script src="catalog.js?v=5a247916ea8d"></script><script src="resolution.js?v=1850a9bf74"></script><script src="project-files.js?v=b2ac559247a5"></script><script src="editor.js?v=e4fa1621b263"></script>
 </body></html>
 
