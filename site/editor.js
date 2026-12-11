@@ -1114,7 +1114,11 @@ $('copy').addEventListener('click', () => {
     const copy = el('button', { type: 'button', className: 'primary', textContent: 'Copy ' + label });
     const area = el('textarea', { readOnly: true, spellcheck: false, value: text }); area.setAttribute('aria-label', label + ' code');
     copy.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(area.value); copy.textContent = 'Copied!'; $('copy-status').textContent = label + ' copied. Paste it into the ' + tab + '.'; setTimeout(() => { copy.textContent = 'Copy ' + label; }, 2000); }
+      try {
+        await navigator.clipboard.writeText(area.value);
+        copy.textContent = 'Copy ' + label + ' again';
+        $('copy-status').textContent = label + ' copied. Paste it into the ' + tab + ' in StreamElements.';
+      }
       catch (e) { area.focus(); area.select(); $('copy-status').textContent = 'Press Ctrl+C (Cmd+C on Mac) to copy the selected ' + label + ' code.'; }
     });
     return el('section', { className: 'code-panel' }, el('div', { className: 'code-heading' }, el('h3', { textContent: label + ' · paste into the ' + tab }), copy), area);
@@ -1155,12 +1159,26 @@ $('close-code').addEventListener('click', () => $('code-dialog').close());
   design = valid ? saved : freshDesign(LIB.sources[0].id);
   if (!design.scenes[design.scene]) design.scene = 'main';
   save();
-  const from = new URLSearchParams(location.search).get('from');
-  const fromSrc = from && LIB.sources.find(s => s.name === from || s.path.replace(/\/$/, '') === from);
+  const params = new URLSearchParams(location.search);
+  const from = params.get('from');
+  const fromSrc = from && (LIB.sources.find(s => s.path.replace(/\/$/, '') === from) || LIB.sources.find(s => s.name === from));
+  const requestedScene = params.get('scene');
+  const sceneId = SCENES.some(([id]) => id === requestedScene) ? requestedScene : 'main';
   renderCats(); renderLibrary(); renderImages(); renderScenes(); renderStage(); renderSelection(); renderRight(); renderLayers(); updateUndo();
   history.replaceState(null, '', 'editor.html');
   if (fromSrc) {
-    const load = () => { const before = snapshot(); design = freshDesign(fromSrc.id); commit(before); afterHistory(); openSrc = fromSrc.id; renderLibrary(); toast('Opened ' + fromSrc.name + '. Click any part to change it.'); };
+    const load = () => {
+      const before = snapshot();
+      // An explicit scene link can reopen an existing draft without resetting any of its scenes.
+      if (!valid || saved.from !== fromSrc.name || !params.has('scene')) design = freshDesign(fromSrc.id);
+      if (!design.scenes[sceneId]) design.scenes[sceneId] = sceneFromTemplate(sceneId);
+      design.scene = sceneId;
+      commit(before);
+      afterHistory();
+      openSrc = fromSrc.id;
+      renderLibrary();
+      toast('Opened ' + fromSrc.name + ' · ' + sceneName() + '.');
+    };
     if (valid && saved.from !== fromSrc.name && saved.scenes.main.elements.length) modal('Open ' + fromSrc.name + ' in the editor?', 'This replaces the design you were working on. You can press Undo to get it back.', [['Keep my design', 'ghost'], ['Open ' + fromSrc.name, 'primary', load]]);
     else load();
   }
