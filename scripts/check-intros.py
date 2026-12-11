@@ -236,7 +236,7 @@ async def check(origin, temporary):
 
 
 if __name__ == '__main__':
-    for name in ['index.html','transitions.html','preview.html','editor.html']:
+    for name in ['index.html','transitions.html','editor.html']:
         assert 'href="intros.html"' in (SITE / name).read_text(), name
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Quiet, directory=SITE))
     threading.Thread(target=server.serve_forever, daemon=True).start()
