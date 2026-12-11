@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Transition preview — Stremero</title><link rel="stylesheet" href="site.css?v=c911bcdd0a66"><link rel="stylesheet" href="transitions.css?v=c1d4a1b3215d"></head><body>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Transition preview — Stremero</title><link rel="stylesheet" href="site.css?v=c911bcdd0a66"><link rel="stylesheet" href="transitions.css?v=b415096b3563"></head><body>
 <header class="topbar"><a class="brand" href="index.html">Stremero</a><a class="browse" href="index.html">Browse</a><a href="index.html?collection=christmas" class="browse christmas-link">Christmas</a><a class="browse" href="editor.html">✎ Editor</a><a class="browse" href="transitions.html" aria-current="page">Transitions</a><a class="browse" href="intros.html">Intros</a></header>
 <main class="transition-preview"><a class="back-link" href="transitions.html">‹ All transitions</a><p class="eyebrow" id="transition-category">TRANSITION</p><h1 id="transition-name">Transition</h1><p class="intro" id="transition-description"></p>
 <div class="transition-stage"><iframe id="transition-frame" title="Transition preview" allow="autoplay"></iframe></div>
-<div class="transition-actions"><button id="play-wipe" class="primary" disabled>Play wipe</button><a id="download-transition" class="download-transition" download>⬇ Download transition</a><span class="timing" id="transition-timing"></span></div>
+<div class="transition-actions"><a id="download-transition" class="download-transition" download>Download WebM</a><button id="play-wipe" disabled>Play wipe</button><span class="timing" id="transition-timing"></span></div>
 <p id="transition-status" role="status" aria-live="polite">Loading preview…</p>
 <details class="more" open><summary>Set up an OBS scene transition</summary>
 <ol>
- <li>Install Exeldro’s <a href="https://obsproject.com/forum/resources/browser-transition.1653/"><b><u>Browser Transition</u></b></a> plugin and restart OBS.</li>
- <li>Download the HTML file. In OBS, go to <b>Scene Transitions</b>, click <b>+</b> and choose <b>Browser</b>.</li>
- <li>In the transition’s <b>Browser</b> settings, tick <b>Local file</b> and select the downloaded HTML.</li>
- <li>Enter the <b>Duration</b> shown above. Set <b>Transition Point Type</b> to <b>Time</b>, enter the cut point shown above, then switch scenes to test it.</li>
+ <li>In OBS, go to <b>Scene Transitions</b>, click <b>+</b> and choose <b>Stinger</b>.</li>
+ <li>Select the downloaded WebM as the <b>Video File</b>.</li>
+ <li>Set <b>Transition Point Type</b> to <b>Time</b>, enter the cut point shown above in milliseconds, then switch scenes to test it.</li>
 </ol>
-<p class="small">A regular Browser Source plays the HTML inside a scene. The Browser Transition plugin runs it while OBS switches between scenes.</p></details>
-</main><script src="transitions-list.js?v=d7d5e42cdbed"></script><script src="transition-preview.js?v=35a96c61752a"></script></body></html>
+</details>
+<p class="transition-source"><a id="download-transition-html" download>Download editable HTML</a></p>
+</main><script src="transitions-list.js?v=d7d5e42cdbed"></script><script src="transition-preview.js?v=70793ac483b1"></script></body></html>

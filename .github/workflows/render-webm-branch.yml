@@ -1,0 +1,28 @@
+name: Render WebM stingers for this branch
+on:
+  push:
+    branches: [default-to-webm-stingers]
+    paths: [.github/workflows/render-webm-branch.yml]
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright==1.47.0
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y ffmpeg
+      - run: python scripts/build-transition-videos.py
+      - run: python scripts/check-transitions.py
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add site/_transitions/*.webm
+          git commit -m 'Add rendered WebM stingers'
+          git push origin HEAD:refs/heads/default-to-webm-stingers
