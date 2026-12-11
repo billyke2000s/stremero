@@ -151,16 +151,14 @@ pre{white-space:pre-wrap;font-size:12px;color:#c7c7d0}
  .ed-links a{padding:6px 0}
  .ed-top-actions{margin:0;display:grid;grid-template-columns:1fr 1fr 1.35fr}
  .ed-top-actions button{min-height:42px;padding:5px 4px;font-size:12px}
- .scene-tabs{gap:3px;justify-content:center}
- .scene-tabs button{font-size:11px;min-height:30px;padding:5px 6px}
+ .scene-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+ .scene-tabs button{font-size:11px;line-height:1.15;min-height:36px;padding:4px 2px;white-space:normal}
  .ed-main{grid-row:2}
  .canvas-wrap{flex:none;height:min(calc((100vw - 16px) * .5625 + 16px),36dvh);padding:8px}
  .ed-mobile-actions{display:block;padding:3px 8px 6px}
  .ed-view-actions{display:grid;grid-template-columns:36px 36px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:4px}
  .ed-view-actions button{min-height:36px;padding:4px 3px;font-size:11px}
- .ed-status{min-height:0;padding:4px 8px}
- .ed-status:not(:has(#pos-readout:not(:empty))){display:none}
- .ed-status .hint{display:none}
+ .ed-status{display:none}
  .ed-mobile-panels{grid-row:3;display:grid;grid-template-columns:1fr 1fr;background:var(--panel);border-block:1px solid var(--line)}
  .ed-mobile-panels button{background:transparent;border-radius:0;border-bottom:2px solid transparent;padding:9px;min-height:40px;color:var(--muted)}
  .ed-mobile-panels button[aria-pressed="true"]{border-bottom-color:var(--purple);color:#fff}
