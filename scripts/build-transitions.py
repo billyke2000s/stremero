@@ -5,7 +5,7 @@
 
 Definitions live in scripts/transition_defs.py. Each transition becomes ONE
 self-contained HTML file (renderer + synthesised MP3 inside) that viewers download
-and add to OBS as a local Browser Source. Needs numpy and ffmpeg (libmp3lame).
+or edit. The site can also encode these renderers as WebM locally. Needs numpy and ffmpeg (libmp3lame).
 """
 import base64, html, json, pathlib, subprocess, sys, tempfile, wave
 import numpy as np
@@ -231,24 +231,10 @@ def entries():
     order = {c: i for i, c in enumerate(CATEGORIES)}
     return sorted(items, key=lambda e: order[e['category']])
 
-def gallery(items):
-    cards = []
-    for e in items:
-        cards.append(
-            f'<a class="card" href="preview.html?transition={e["slug"]}" data-category="{html.escape(e["category"])}">'
-            f'<div class="thumbnail"><img src="_transitions/thumbs/{e["slug"]}.jpg" alt="" loading="lazy" width="640" height="360">'
-            f'<span class="tag">{html.escape(e["category"])} · {e["duration"] / 1000:.1f} seconds</span></div>'
-            f'<h2>{html.escape(e["name"])}</h2><p>{html.escape(e["blurb"])}</p></a>')
-    chips = ''.join(f'<button class="chip" data-category="{c}" aria-pressed="{"true" if c == "All" else "false"}">{c}</button>' for c in ['All'] + CATEGORIES)
-    page = (SITE / 'transitions.html').read_text(encoding='utf-8')
-    head, rest = page.split('<div class="filters"', 1)
-    tail = rest.split('<p id="transition-empty"', 1)[1]
-    page = (head + '<div class="filters" role="group" aria-label="Transition categories">' + chips + '</div>\n'
-            '<div class="grid" id="transition-grid">' + ''.join(cards) + '</div>\n<p id="transition-empty"' + tail)
-    page = page.replace('copy a clean link to OBS', 'download it for OBS').replace('Copy its clean link to OBS.', 'Download it and add it to OBS.')
-    (SITE / 'transitions.html').write_text(page, encoding='utf-8')
+def write_manifest(items):
     (SITE / 'transitions-list.js').write_text('// Made by scripts/build-transitions.py. Do not edit by hand.\nwindow.STREMERO_TRANSITIONS='
                                              + json.dumps(items, ensure_ascii=False) + ';\n', encoding='utf-8')
+
 
 def thumbs(items):
     import functools, http.server, threading
@@ -276,7 +262,7 @@ if __name__ == '__main__':
     for i, t in enumerate(TRANSITIONS):
         build_file(t, 1000 + i * 17)
         print('built', t['slug'])
-    items = entries(); gallery(items)
+    items = entries(); write_manifest(items)
     if '--thumbs' in sys.argv:
         thumbs(items); print('thumbnails made')
     print(f'{len(items)} transitions in the gallery')

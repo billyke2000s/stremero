@@ -25,10 +25,12 @@ def serve():
 def check_files(cat):
     for it in cat:
         base = os.path.join(SITE, *it['path'].strip('/').split('/'))
+        check_thumbnail(base, it['name'])
         for f in [it['html'], it['css'], it['js']] + [x for x in (it['fields'], it['help'], it['icon']) if x]:
             if not os.path.exists(os.path.join(base, f)): problems.append(f'{it["name"]}: missing {f}')
         for sc in it['scenes']:
             d = os.path.join(base, 'scenes', sc['id'])
+            check_thumbnail(d, f"{it['name']} / {sc['id']}")
             for f in ['overlay.html', 'styles.css', 'overlay.js'] + ([sc['thumb']] if sc.get('thumb') else []):
                 if not os.path.exists(os.path.join(d, f)): problems.append(f'{it["name"]} / {sc["id"]}: missing {f}')
         if it['editor'] and len(it['scenes']) < 4: problems.append(f'{it["name"]}: only {len(it["scenes"])} extra scenes (expected 4)')
@@ -36,6 +38,16 @@ def check_files(cat):
         if kit:
             for k in kit['panels']:
                 if not os.path.exists(os.path.join(base, 'kit', f'panel-{k}.png')): problems.append(f'{it["name"]}: missing kit panel {k}')
+
+def check_thumbnail(folder, name):
+    try:
+        with Image.open(os.path.join(folder, 'thumb.webp')) as image:
+            alpha = image.convert('RGBA').getchannel('A').histogram()
+            pixels = image.width * image.height
+            if alpha[0] < pixels * .01 or sum(alpha[1:]) < pixels * .001:
+                problems.append(f'{name}: thumbnail must show both some artwork and real transparency')
+    except OSError as error:
+        problems.append(f'{name}: missing or invalid transparent thumbnail ({error})')
 
 async def check_pages(cat):
     async with async_playwright() as p:

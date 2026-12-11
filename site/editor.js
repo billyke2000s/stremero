@@ -676,7 +676,7 @@ function matches(s, q) {
   const hay = (s.name + ' ' + s.category + ' ' + (s.tags || '') + ' ' + (s.forGame || '')).toLowerCase();
   return q.toLowerCase().split(/\s+/).filter(Boolean).every(w => hay.includes(w));
 }
-const iconOf = s => s.path.split('/').filter(Boolean).map(encodeURIComponent).join('/') + '/icon.png';
+const iconOf = s => s.path.split('/').filter(Boolean).map(encodeURIComponent).join('/') + '/' + (s.thumb || 'icon.png');
 function pieceTile(s, kind, label, opts) {
   const b = el('button', { type: 'button', className: 'piece', draggable: true, title: 'Add ' + label + ' from ' + s.name });
   const pic = el('i');
@@ -1098,6 +1098,70 @@ function freshDesign(srcId) {
   const main = srcId ? designFromOverlay(srcId) : { elements: [], game: { x: 240, y: 135, w: 1440, h: 810, r: 0, frame: true, frameSrc: null, lock: true } };
   return { v: 1, scene: 'main', from: srcId ? SRC[srcId].name : '', scenes: { main } };
 }
+function validDesign(candidate) {
+  return candidate?.v === 1 && candidate.scenes && candidate.scenes.main
+    && Object.entries(candidate.scenes).every(([id, sc]) => SCENES.some(([known]) => known === id)
+      && (!sc || (Array.isArray(sc.elements) && sc.elements.every(e => e && Object.hasOwn(KINDS, e.kind)
+        && typeof e.id === 'string' && [e.x, e.y, e.w, e.h].every(Number.isFinite)
+        && e.w > 0 && e.h > 0 && (e.kind === 'image' || Object.hasOwn(SRC, e.src)))
+        && (!sc.game || [sc.game.x, sc.game.y, sc.game.w, sc.game.h].every(Number.isFinite)))));
+}
+StremeroProjects.wire({
+  kind: 'editor', saveButton: $('save-project'), openButton: $('open-project'), input: $('load-project'),
+  async collect() {
+    const images = [];
+    for (const meta of await listImages()) {
+      const blob = await idb.get('img:' + meta.id);
+      if (blob instanceof Blob) images.push({ ...meta, data: await toDataURL(blob) });
+    }
+    return { design, images, background: bgImage, shared, name: streamerName };
+  },
+  async restore(project) {
+    if (!validDesign(project.design) || !Array.isArray(project.images) || typeof project.name !== 'string'
+        || !project.shared || typeof project.shared !== 'object') throw new Error('This editor project is incomplete.');
+    const existing = await listImages();
+    const replacements = new Map();
+    const uploads = [];
+    for (const item of project.images) {
+      if (!item || typeof item.id !== 'string' || replacements.has(item.id)) throw new Error('Invalid project upload.');
+      const blob = await StremeroProjects.image(item.data);
+      const bitmap = await createImageBitmap(blob);
+      const id = newId();
+      uploads.push({ meta: { id, name: String(item.name || 'Image').slice(0, 60), w: bitmap.width, h: bitmap.height }, blob, data: item.data });
+      bitmap.close();
+      replacements.set(item.id, id);
+    }
+    for (const sc of Object.values(project.design.scenes)) {
+      for (const element of sc?.elements || []) {
+        if (element.kind !== 'image') continue;
+        if (!replacements.has(element.img)) throw new Error('An image used by this project is missing.');
+        element.img = replacements.get(element.img);
+      }
+    }
+    const background = project.background ? await StremeroProjects.image(project.background) : null;
+    await idb.run('readwrite', files => {
+      for (const entry of uploads) files.put(entry.blob, 'img:' + entry.meta.id);
+      if (background) files.put(background, 'background');
+      else files.delete('background');
+    });
+    for (const entry of uploads) imgCache[entry.meta.id] = entry.data;
+    store.set('overlay-editor-images', [...existing, ...uploads.map(entry => entry.meta)]);
+    bgImage = background ? project.background : '';
+    shared = Object.fromEntries(SHARED.filter(key => Object.hasOwn(project.shared, key)
+      && ['string', 'number', 'boolean'].includes(typeof project.shared[key])).map(key => [key, project.shared[key]]));
+    streamerName = project.name.slice(0, 32);
+    store.set('overlay-shared', shared);
+    store.set('overlay-name', streamerName);
+    const before = snapshot();
+    design = project.design;
+    if (!design.scenes[design.scene]) design.scene = 'main';
+    selId = null;
+    commit(before);
+    afterHistory();
+    renderImages();
+  },
+  status: toast,
+});
 // copy to StreamElements
 $('copy').addEventListener('click', () => {
   closePicker();
@@ -1147,7 +1211,7 @@ $('close-code').addEventListener('click', () => $('code-dialog').close());
   } catch (e) { $('ed-right').replaceChildren(el('p', { textContent: 'The editor could not load its parts. Check your connection and refresh.' })); return; }
   // only offer parts from overlays that are still in the site's folders (wherever their category folder is now)
   const onSite = window.OVERLAYS || [];
-  LIB.sources = LIB.sources.filter(s => { const o = onSite.find(x => x.editor && x.name === s.name); if (o) { s.path = o.path; s.category = o.category; } return !!o; });
+  LIB.sources = LIB.sources.filter(s => { const o = onSite.find(x => x.editor && x.name === s.name); if (o) { s.path = o.path; s.category = o.category; s.thumb = o.icon; } return !!o; });
   if (!LIB.sources.length) { $('ed-right').replaceChildren(el('p', { textContent: 'No overlays that the editor can use were found in the site folders.' })); return; }
   CATS = ['All', ...new Set(LIB.sources.map(s => s.category))];
   LIB.sources.forEach(s => { SRC[s.id] = s; });
@@ -1157,6 +1221,8 @@ $('close-code').addEventListener('click', () => $('code-dialog').close());
   const valid = saved && saved.scenes && saved.scenes.main && Array.isArray(saved.scenes.main.elements) &&
     Object.values(saved.scenes).every(sc => !sc || sc.elements.every(e => KINDS[e.kind] && (e.kind === 'image' || SRC[e.src])));
   design = valid ? saved : freshDesign(LIB.sources[0].id);
+  $('save-project').disabled = false;
+  $('open-project').disabled = false;
   if (!design.scenes[design.scene]) design.scene = 'main';
   save();
   const params = new URLSearchParams(location.search);
