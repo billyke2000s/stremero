@@ -7,6 +7,7 @@
  <div class="gallery-tools">
   <label for="search" class="sr-only">Search overlays</label>
   <input id="search" type="search" placeholder="Search: cosy, neon, gold, horror…" autocomplete="off" spellcheck="false">
+  <button type="button" id="gallery-open-project">Open project</button>
  </div>
  <div class="bg-bar" id="gallery-bg"><span id="gallery-bg-thumb" class="bg-thumb" aria-hidden="true"></span><p id="gallery-bg-text" class="small"></p>
   <input type="file" id="gallery-bg-file" class="sr-only" accept="image/png,image/jpeg,image/webp">
@@ -27,6 +28,11 @@
    <div class="simple-row top" id="fields-block"><span class="label">Socials</span><div id="field-list" class="field-list socials-list"></div></div>
    <div class="simple-row top"><span class="label">Colours</span><div id="colour-list" class="colour-list"></div></div>
    <div class="simple-actions"><button type="button" id="use-overlay" class="download">Set up in StreamElements</button><a id="open-editor" class="edit-btn" href="editor.html">✎ Open in editor</a></div>
+   <div class="simple-actions">
+    <button type="button" class="ghost" id="save-project" disabled>Save project</button>
+    <button type="button" class="ghost" id="open-project">Open project</button>
+    <input type="file" id="load-project" accept="application/json,.json" hidden>
+   </div>
   </section>
   <details class="more" id="more">
    <summary>More settings <small>background, game window, chat, alerts, goal…</small></summary>
@@ -79,6 +85,6 @@
 <details><summary>Detailed instructions for this overlay</summary><pre id="overlay-instructions"></pre></details>
 </dialog>
 <div id="status" role="status" class="status" hidden></div>
-<script src="catalog.js?v=13595e679094"></script><script src="resolution.js?v=1850a9bf74"></script><script src="app.js?v=b63e20a5c81b"></script>
+<script src="catalog.js?v=5a247916ea8d"></script><script src="resolution.js?v=1850a9bf74"></script><script src="project-files.js?v=b2ac559247a5"></script><script src="app.js?v=d6f0453f3b2e"></script>
 </body></html>
 

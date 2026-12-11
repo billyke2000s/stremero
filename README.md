@@ -16,7 +16,7 @@ site/
 
 - **New category:** make a new folder inside `site/`.
 - **New overlay:** make a folder inside a category with at least one `.html`, one `.css` and one `.js` file.
-  - Optional files: `fields.json` (StreamElements Fields), `icon.png` (800 × 450 preview picture), `START-HERE.txt` (setup help) and `overlay.json` (webcam / game window positions and search tags).
+  - Optional files: `fields.json` (StreamElements Fields), `START-HERE.txt` (setup help) and `overlay.json` (webcam and game window positions and search tags). Run the thumbnail builder to generate the transparent gallery pictures.
 - **Move or rename:** move or rename the folders. The folder name is what the site shows.
 - **Hide something without deleting it:** start its folder name with `_` (for example `_drafts`).
 
@@ -33,6 +33,8 @@ site/
 ## The editor
 
 `site/editor.html` can mix parts from the overlays made by the overlay generator. Those overlays have `"editor": true` in their `overlay.json`. Overlays you add by hand still appear in the gallery, but not in the editor's parts list.
+
+Use **Save project** and **Open project** in the editor to back up all scenes, settings and uploaded images. The quick overlay customiser also saves its settings and background as its own project file.
 
 ## Scenes (Starting soon, Be right back, Ending, Just Chatting)
 
@@ -80,13 +82,11 @@ Change the channel name, box lettering, subtitle and recording label; choose a f
 
 ## Scene transitions
 
-The top-menu **Transitions** gallery is at `site/transitions.html`. Its categories are **Movies**, **Games** and **And the rest**. Click a card to open `site/preview.html?transition=<slug>`; **Play wipe** previews it with sound and **Download transition** saves the file (`stremero-<slug>.html`).
-
-Each transition is one self-contained HTML file in `site/_transitions/`, with its renderer and sound embedded. Install Exeldro’s [Browser Transition plugin](https://obsproject.com/forum/resources/browser-transition.1653/) and restart OBS. In **Scene Transitions**, click **+**, choose **Browser**, and select the HTML under **Local file**. Enter the duration from the preview page in milliseconds, set **Transition Point Type** to **Time**, and enter the listed cut point. A regular Browser Source plays the animation inside a scene.
+The **Transitions** workspace is at `site/transitions.html`. Pick a style and use **Download WebM** to encode a transparent stinger with sound in the current browser. Keep the tab visible during export. In OBS, add the WebM under **Scene Transitions → + → Stinger** and use the cut point shown on Stremero. **Download editable HTML** keeps the self-contained renderer and sound available for editing. Projects save the selected transition and sound setting.
 
 - **Bat spin** is hand-made (original supplied audio) and is not regenerated.
 - The others are recreations of well-known movie and game transition styles (galaxy and clock wipes, cartoon iris, film leader, digital rain, star wipe, VHS rewind, film burn, anime speed lines, wild encounter, battle shatter, 8-bit mosaic, boss warning, versus slash, phantom cut-in, respawn scan). They are style-only: no logos, characters, game art or copyrighted sound; every sound is synthesised.
-- Add or change one in `scripts/transition_defs.py`, then run `python3 scripts/build-transitions.py --thumbs` (needs numpy, ffmpeg with libmp3lame and Python Playwright for the gallery pictures). It rewrites the files, the gallery cards in `transitions.html` and `site/transitions-list.js`.
+- Add or change one in `scripts/transition_defs.py`, then run `python3 scripts/build-transitions.py --thumbs` (needs numpy, ffmpeg with libmp3lame and Python Playwright for the gallery pictures). It rewrites the HTML renderers and `site/transitions-list.js`.
 
 Run `python3 scripts/check-transitions.py` to check the gallery, category filters, audio preview, downloads, mobile layout and that every transition covers the whole screen at its cut and is clear at both ends. This is also checked in GitHub Actions.
 
@@ -107,6 +107,6 @@ node scripts/build-catalog.mjs
 ## Twitch kits and gallery pictures
 
 - `python3 scripts/build-kits.py` and `python3 scripts/build-original-kits.py` make each overlay's Twitch panel headers and offline screen (`<overlay>/kit/`).
-- `python3 scripts/build-scene-thumbs.py` makes the small scene pictures the gallery flicks through. Run it last, after any scene changes.
+- `python3 scripts/build-scene-thumbs.py` renders transparent WebP pictures for Gameplay and each extra scene. CI checks the alpha channel for missing or opaque thumbnails. Run it last, after any scene changes.
 - `python3 scripts/check-site.py` checks everything. GitHub also runs it on every push: a red ✗ next to a commit means something broke.
 

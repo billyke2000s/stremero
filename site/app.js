@@ -90,7 +90,7 @@ function matches(item, q) {
 }
 /* where the background would show on an overlay: everything except its game window and webcam hole */
 function holesFor(item) {
-  const saved = store.get('overlay-values:' + item.name) || {};
+  const saved = store.get('overlay-values:' + storeKey(item)) || {};
   const g = ['gameX', 'gameY', 'gameW', 'gameH'].map((k, i) => Number.isFinite(saved[k]) ? saved[k] : item.game[i]);
   const holes = [[g[0], g[1], g[2], g[3], Number.isFinite(saved.gameRadius) ? saved.gameRadius : 0]];
   const cam = camFor(item, saved);
@@ -184,6 +184,8 @@ function scenePreview(card, item) {
   const chip = el('span', { className: 'scene-chip', textContent: 'Gameplay · 1/' + all.length });
   const show = k => {
     i = (k + all.length) % all.length; img.src = all[i].src;
+    const background = box.querySelector('.thumb-bg');
+    if (background) background.replaceWith(cardBackground(sceneItem(item, all[i].id)));
     chip.textContent = all[i].label + ' · ' + (i + 1) + '/' + all.length;
     card.href = linkTo(item, all[i].id);   // opening the card goes to the scene you're looking at
   };
@@ -572,6 +574,7 @@ async function openOverlay(item) {
   $('open-editor').hidden = !item.editor;
   $('open-editor').href = 'editor.html?' + editorParams;
   $('use-overlay').disabled = true;
+  $('save-project').disabled = true;
   renderSceneTabs(item); renderKit(item);
   let loaded;
   try { [loaded] = await Promise.all([loadFiles(item), loadSavedBackground()]); }
@@ -582,6 +585,7 @@ async function openOverlay(item) {
   values = loadValues(storeKey(item));
   buildCustomise(); renderPreview(); setName(streamerName, true);
   $('use-overlay').disabled = false;
+  $('save-project').disabled = false;
 }
 function renderSceneTabs(item) {
   const base = item.base || item, nav = $('scene-tabs');
@@ -661,6 +665,48 @@ $('use-overlay').addEventListener('click', () => {
   $('code-dialog').showModal();
 });
 $('close-code').addEventListener('click', () => $('code-dialog').close());
+
+StremeroProjects.wire({
+  kind: 'overlay', saveButton: $('save-project'), openButton: $('open-project'), input: $('load-project'),
+  collect() {
+    if (!selected || !files) throw new Error('Choose an overlay first.');
+    const base = selected.base || selected;
+    const settings = Object.fromEntries(Object.entries(fieldDefs)
+      .filter(([key, def]) => def.type !== 'hidden' && !['bgImage', 'alertSound'].includes(key)).map(([key]) => [key, val(key)]));
+    return { overlay: base.path, scene: selected.scene || 'main', settings, background: bgImage, name: streamerName };
+  },
+  async restore(project) {
+    const base = overlays.find(item => item.path === project.overlay);
+    const name = sanitiseName(project.name);
+    if (!base || !name || !project.settings || typeof project.settings !== 'object'
+        || (project.scene !== 'main' && !base.scenes?.some(sc => sc.id === project.scene))) {
+      throw new Error('This project is incomplete or uses an unavailable overlay.');
+    }
+    const background = project.background ? await StremeroProjects.image(project.background) : null;
+    const item = sceneItem(base, project.scene);
+    await bgStore.run('readwrite', store => background ? store.put(background, 'background') : store.delete('background'));
+    bgImage = background ? project.background : '';
+    history.pushState(null, '', linkTo(base, project.scene));
+    await openOverlay(item);
+    if (!files || selected !== item) throw new Error('This overlay could not load.');
+    values = {};
+    for (const [key, def] of Object.entries(fieldDefs)) {
+      if (def.type === 'hidden' || ['bgImage', 'alertSound'].includes(key) || !Object.hasOwn(project.settings, key)) continue;
+      const value = project.settings[key];
+      if (!okFor(def, value)) continue;
+      if (isShared(key)) shared[sharedKey(key)] = value;
+      else values[key] = value;
+    }
+    store.set('overlay-shared', shared);
+    setName(name, true);
+    save();
+    buildCustomise();
+    renderPreview();
+    await backgroundChanged();
+  },
+  status: notify,
+});
+$('gallery-open-project').addEventListener('click', () => $('load-project').click());
 
 /* ------------------------------------------------------------------ navigation (no page reloads) */
 function route(push) {

@@ -33,7 +33,7 @@ function scenesOf(dir) {
     const d = path.join(root, id), fl = files(d);
     if (!fl.includes('overlay.html') || !fl.includes('styles.css') || !fl.includes('overlay.js')) { warn.push(`skipped scene ${d}: needs overlay.html, styles.css and overlay.js`); return null; }
     let meta = {}; try { meta = JSON.parse(fs.readFileSync(path.join(d, 'scene.json'), 'utf8')); } catch (e) { /* label falls back to the folder name */ }
-    return { id, label: meta.label || id, cam: meta.cam || null, fields: fl.includes('fields.json') ? 'fields.json' : '', help: fl.includes('START-HERE.txt') ? 'START-HERE.txt' : '', thumb: fl.includes('thumb.jpg') ? 'thumb.jpg' : '' };
+    return { id, label: meta.label || id, cam: meta.cam || null, fields: fl.includes('fields.json') ? 'fields.json' : '', help: fl.includes('START-HERE.txt') ? 'START-HERE.txt' : '', thumb: fl.includes('thumb.webp') ? 'thumb.webp' : '' };
   }).filter(Boolean).sort((a, b) => (SCENE_ORDER.indexOf(a.id) + 1 || 99) - (SCENE_ORDER.indexOf(b.id) + 1 || 99));
 }
 // Twitch kit: panel headers (kit/panel-*.png) and an offline screen (kit/offline.jpg)
@@ -61,7 +61,7 @@ for (const category of categories) {
     list.push({
       name, category, path: category + '/' + name + '/', html, css, js,
       fields: fl.includes('fields.json') ? 'fields.json' : '', help: fl.includes('START-HERE.txt') ? 'START-HERE.txt' : '',
-      icon: fl.includes('icon.png') ? 'icon.png' : '', cam: meta.cam || null, game: game || [0, 0, 1920, 1080],
+      icon: fl.includes('thumb.webp') ? 'thumb.webp' : '', cam: meta.cam || null, game: game || [0, 0, 1920, 1080],
       parts: meta.parts || {}, tags: meta.tags || '', layout: meta.layout || '', editor: !!meta.editor,
       scenes: scenesOf(dir),
       kit: kitOf(dir),
@@ -75,7 +75,7 @@ for (const page of ['index.html', 'editor.html', 'transitions.html', 'preview.ht
   const file = path.join(root, page);
   if (!fs.existsSync(file)) continue;
   let html = fs.readFileSync(file, 'utf8');
-  for (const asset of ['catalog.js', 'site.css', 'app.js', 'editor.css', 'editor.js', 'intros.css', 'intros.js', 'intro-renderer.js', 'intro-export.js', 'transitions.css', 'transitions.js', 'transitions-list.js', 'transition-preview.js']) {
+  for (const asset of ['catalog.js', 'site.css', 'app.js', 'editor.css', 'editor.js', 'intros.css', 'intros.js', 'intro-renderer.js', 'intro-export.js', 'transitions.css', 'transitions.js', 'transitions-list.js', 'transition-export.js', 'project-files.js']) {
     const digest = createHash('sha256').update(fs.readFileSync(path.join(root, asset))).digest('hex').slice(0, 12);
     const escaped = asset.replace('.', '\\.');
     html = html.replace(new RegExp('(["\'])' + escaped + '(?:\\?v=[a-zA-Z0-9_-]+)?(?=["\'])', 'g'), '$1' + asset + '?v=' + digest);
