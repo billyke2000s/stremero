@@ -1,0 +1,25 @@
+name: Render transparent thumbnails
+on:
+  push:
+    branches: [render-transparent-thumbnails]
+permissions:
+  contents: write
+jobs:
+  thumbs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install playwright==1.47.0 pillow
+          python -m playwright install --with-deps chromium
+      - run: python scripts/build-scene-thumbs.py
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- ':(glob)site/**/thumb.webp'
+          git commit -m 'Render transparent thumbnails'
+          git push origin HEAD:refs/heads/render-transparent-thumbnails

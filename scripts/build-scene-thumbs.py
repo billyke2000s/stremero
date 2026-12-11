@@ -1,5 +1,4 @@
-"""Makes a small picture (thumb.jpg, 480x270) of every extra scene, for the gallery's scene previews.
-Renders each scene exactly as the overlay site shows it (with an alert showing), on black.
+"""Render transparent WebP thumbnails of Gameplay and every extra scene.
 Needs Python Playwright + Chromium. Run from the repo root, then node scripts/build-catalog.mjs:
     python3 scripts/build-scene-thumbs.py                 # all
     python3 scripts/build-scene-thumbs.py "Ink Turf"      # just these overlays
@@ -34,7 +33,8 @@ async def main(only):
     threading.Thread(target=serve, daemon=True).start()
     cat = json.loads(re.search(r'window.OVERLAYS=(.*);\s*$', open(os.path.join(SITE, 'catalog.js'), encoding='utf-8').read(), re.S).group(1))
     async with async_playwright() as p:
-        b = await p.chromium.launch(); pg = await b.new_page(viewport={'width': 1920, 'height': 1400})
+        b = await p.chromium.launch(executable_path=os.environ.get('CHROMIUM_EXECUTABLE'))
+        pg = await b.new_page(viewport={'width': 800, 'height': 700})
         if FS:
             async def route(r):
                 u = r.request.url
@@ -48,17 +48,22 @@ async def main(only):
         n = 0
         for it in cat:
             if only and it['name'] not in only: continue
-            for sc in it['scenes']:
-                q = 'overlay=' + urllib.parse.quote(it['path'].rstrip('/')) + '&scene=' + sc['id']
-                await pg.goto(f'http://127.0.0.1:{PORT}/index.html?' + q); await pg.wait_for_timeout(2400)   # after the transition
-                await pg.add_style_tag(content='.live-badge,.player-controls{display:none!important}')
-                fr = await (await pg.query_selector('#preview')).content_frame()
-                await fr.evaluate("""()=>{const s=document.createElement('style');s.textContent='html,body{background:#000!important}[data-cam-hole]{outline:none!important}[data-cam-hole]::after{display:none!important}.sx{display:none!important}';document.head.appendChild(s);
+            for sc in [None, *it['scenes']]:
+                q = urllib.parse.urlencode({'overlay': it['path'].rstrip('/'), 'scene': sc['id'] if sc else 'main'})
+                await pg.goto(f'http://127.0.0.1:{PORT}/index.html?' + q, wait_until='domcontentloaded')
+                await pg.add_style_tag(content='html,body,.player{background:transparent!important}.player{width:640px}.live-badge,.player-controls{display:none!important}')
+                preview = pg.locator('#preview[srcdoc]')
+                await preview.wait_for()
+                fr = await (await preview.element_handle()).content_frame()
+                await fr.wait_for_function("document.readyState !== 'loading' && !!document.body.firstElementChild")
+                await fr.evaluate("""()=>{const s=document.createElement('style');s.textContent='html,body{background:transparent!important}[data-cam-hole]{outline:none!important}[data-cam-hole]::after{display:none!important}.sx,[class*="transition-layer"]{display:none!important}';document.head.appendChild(s);
                   const a=document.querySelector('#alert,#alert-box');if(a){a.classList.remove('hide');a.classList.add('show','visible');}}""")
-                await pg.wait_for_timeout(900)
-                png = await (await pg.query_selector('#preview')).screenshot()
-                im = Image.open(io.BytesIO(png)).convert('RGB').resize((480, 270), Image.LANCZOS)
-                im.save(os.path.join(SITE, *it['path'].strip('/').split('/'), 'scenes', sc['id'], 'thumb.jpg'), quality=82, optimize=True)
+                png = await preview.screenshot(omit_background=True, animations='disabled')
+                im = Image.open(io.BytesIO(png)).convert('RGBA').resize((480, 270), Image.LANCZOS)
+                folder = os.path.join(SITE, *it['path'].strip('/').split('/'))
+                if sc:
+                    folder = os.path.join(folder, 'scenes', sc['id'])
+                im.save(os.path.join(folder, 'thumb.webp'), quality=85, method=4)
                 n += 1
         await b.close()
     print(f'made {n} scene pictures')
