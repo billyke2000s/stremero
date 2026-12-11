@@ -80,11 +80,9 @@ Change the channel name, box lettering, subtitle and recording label; choose a f
 
 ## Scene transitions
 
-The top-menu **Transitions** gallery is at `site/transitions.html`. Its categories are **Movies**, **Games** and **And the rest**. Click a card to open `site/preview.html?transition=<slug>`. **Play wipe** previews it with sound and **Download WebM** saves a transparent 1080p stinger with audio.
+The top-menu **Transitions** gallery is at `site/transitions.html`. Its categories are **Movies**, **Games** and **And the rest**. Click a card to open `site/preview.html?transition=<slug>`; **Play wipe** previews it with sound and **Download transition** saves the file (`stremero-<slug>.html`).
 
-In OBS, go to **Scene Transitions**, click **+**, choose **Stinger**, and select the WebM as the **Video File**. Set **Transition Point Type** to **Time** and enter the cut point shown on the preview page. **Download editable HTML** saves the self-contained renderer and sound for anyone who wants to change the look.
-
-Run `python3 scripts/build-transition-videos.py` after changing the HTML renderers, or pass the changed transition slugs to rebuild those only. It needs Python Playwright with Chromium and FFmpeg with libvpx and libopus. The script writes the finished WebM files to `site/_transitions/` and checks that the ends are transparent and the cut is fully opaque.
+Each transition is one self-contained HTML file in `site/_transitions/`, with its renderer and sound embedded. Install Exeldro’s [Browser Transition plugin](https://obsproject.com/forum/resources/browser-transition.1653/) and restart OBS. In **Scene Transitions**, click **+**, choose **Browser**, and select the HTML under **Local file**. Enter the duration from the preview page in milliseconds, set **Transition Point Type** to **Time**, and enter the listed cut point. A regular Browser Source plays the animation inside a scene.
 
 - **Bat spin** is hand-made (original supplied audio) and is not regenerated.
 - The others are recreations of well-known movie and game transition styles (galaxy and clock wipes, cartoon iris, film leader, digital rain, star wipe, VHS rewind, film burn, anime speed lines, wild encounter, battle shatter, 8-bit mosaic, boss warning, versus slash, phantom cut-in, respawn scan). They are style-only: no logos, characters, game art or copyrighted sound; every sound is synthesised.

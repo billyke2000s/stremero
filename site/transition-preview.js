@@ -10,13 +10,11 @@ document.getElementById('transition-name').textContent=item.name;
 document.getElementById('transition-description').textContent=item.description;
 document.getElementById('transition-timing').textContent='Duration '+item.duration+' ms · Cut point '+item.cut+' ms · '+item.audio;
 frame.title=item.name+' transition preview';
-download.href='_transitions/'+item.slug+'.webm';download.download='stremero-'+item.slug+'.webm';
-const htmlDownload=document.getElementById('download-transition-html');
-htmlDownload.href=file;htmlDownload.download='stremero-'+item.slug+'.html';
+download.href=file;download.download='stremero-'+item.slug+'.html';
 const api=()=>frame.contentWindow.stremeroTransition||frame.contentWindow.batTransition;
 frame.addEventListener('load',()=>{try{api().render(item.still);play.disabled=false;status.textContent='Ready to preview';
  const done=()=>status.textContent='Finished · transparent';frame.contentWindow.addEventListener('stremeroTransitionEnd',done);frame.contentWindow.addEventListener('batTransitionEnd',done)}
  catch(e){status.textContent='Preview could not load. Reload this page.'}});
 frame.src=file+'?autoplay=0';
 play.addEventListener('click',()=>{api().play();status.textContent='Playing wipe with sound';setTimeout(()=>{if(String(api().audioState).startsWith('blocked'))status.textContent='Your browser blocked audio playback.'},200)});
-download.addEventListener('click',()=>{status.textContent='Downloading '+download.download+' · add it as a Stinger in OBS'});
+download.addEventListener('click',()=>{status.textContent='Downloading '+download.download+' · use the Browser Transition plugin to set it up in OBS'});

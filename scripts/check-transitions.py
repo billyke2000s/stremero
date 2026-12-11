@@ -43,13 +43,10 @@ async def check(origin):
         await page.wait_for_timeout(250)
         assert await frame.evaluate("!document.querySelector('audio').paused && document.querySelector('audio').currentTime > 0")
         async with page.expect_download() as info:
-            await page.get_by_role('link', name='Download WebM').click()
+            await page.get_by_role('link', name='Download transition').click()
         download = await info.value
-        assert download.suggested_filename == 'stremero-bat-spin.webm', download.suggested_filename
-        assert pathlib.Path(await download.path()).read_bytes() == (SITE / '_transitions' / 'bat-spin.webm').read_bytes()
-        async with page.expect_download() as info:
-            await page.get_by_role('link', name='Download editable HTML').click()
-        assert (await info.value).suggested_filename == 'stremero-bat-spin.html'
+        assert download.suggested_filename == 'stremero-bat-spin.html', download.suggested_filename
+        assert pathlib.Path(await download.path()).read_bytes() == (SITE / '_transitions' / 'bat-spin.html').read_bytes()
         await page.wait_for_timeout(2200)
         assert await frame.evaluate("document.querySelector('canvas').getContext('2d').getImageData(0,0,1,1).data[3]") == 0
 
@@ -62,8 +59,8 @@ async def check(origin):
         await page.wait_for_timeout(250)
         assert await frame.evaluate("!document.querySelector('audio').paused")
         async with page.expect_download() as info:
-            await page.get_by_role('link', name='Download WebM').click()
-        assert (await info.value).suggested_filename == 'stremero-versus-slash.webm'
+            await page.get_by_role('link', name='Download transition').click()
+        assert (await info.value).suggested_filename == 'stremero-versus-slash.html'
         await page.wait_for_function("document.getElementById('transition-status').textContent.includes('transparent')", timeout=4000)
         await page.set_viewport_size({'width': 390, 'height': 844})
         assert not await page.evaluate('document.documentElement.scrollWidth > innerWidth')
@@ -73,7 +70,6 @@ async def check(origin):
         tpage.on('pageerror', lambda e: errors.append(str(e)))
         await tpage.set_viewport_size({'width': 640, 'height': 360})
         for item in ITEMS:
-            assert (SITE / '_transitions' / f"{item['slug']}.webm").stat().st_size > 0, item['slug']
             await tpage.goto(f"{origin}/_transitions/{item['slug']}.html?autoplay=0&mute=1")
             api = '(window.stremeroTransition||window.batTransition)'
             assert await tpage.evaluate(f'{api}.duration') == item['duration'], item['slug']
