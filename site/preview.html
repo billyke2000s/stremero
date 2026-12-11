@@ -5,5 +5,12 @@
 <div class="transition-stage"><iframe id="transition-frame" title="Transition preview" allow="autoplay"></iframe></div>
 <div class="transition-actions"><button id="play-wipe" class="primary" disabled>Play wipe</button><a id="download-transition" class="download-transition" download>⬇ Download transition</a><span class="timing" id="transition-timing"></span></div>
 <p id="transition-status" role="status" aria-live="polite">Loading preview…</p>
-<details class="more" open><summary>Use in OBS</summary><ol><li>Download the transition. It is one HTML file with its sound inside, so keep it somewhere it won’t be moved or deleted.</li><li>In OBS add a <b>Browser Source</b>, tick <b>Local file</b> and browse to the downloaded file.</li><li>Set the width and height to your canvas size (for example 1920 × 1080) and put the source above your other sources.</li><li>Enable <b>Refresh browser when scene becomes active</b> so it plays every time the scene is switched to.</li><li>Enable <b>Control audio via OBS</b> and unmute the source in the audio mixer.</li></ol><p class="small">The downloaded file has no menu, buttons or preview background. It plays as soon as it loads and ends fully transparent. The screen is fully covered at the cut point shown above, so time your scene switch there.</p></details>
-</main><script src="transitions-list.js?v=d7d5e42cdbed"></script><script src="transition-preview.js?v=80dbd963177c"></script></body></html>
+<details class="more" open><summary>Set up an OBS scene transition</summary>
+<ol>
+ <li>Install Exeldro’s <a href="https://obsproject.com/forum/resources/browser-transition.1653/"><b><u>Browser Transition</u></b></a> plugin and restart OBS.</li>
+ <li>Download the HTML file. In OBS, go to <b>Scene Transitions</b>, click <b>+</b> and choose <b>Browser</b>.</li>
+ <li>In the transition’s <b>Browser</b> settings, tick <b>Local file</b> and select the downloaded HTML.</li>
+ <li>Enter the <b>Duration</b> shown above. Set <b>Transition Point Type</b> to <b>Time</b>, enter the cut point shown above, then switch scenes to test it.</li>
+</ol>
+<p class="small">A regular Browser Source plays the HTML inside a scene. The Browser Transition plugin runs it while OBS switches between scenes.</p></details>
+</main><script src="transitions-list.js?v=d7d5e42cdbed"></script><script src="transition-preview.js?v=35a96c61752a"></script></body></html>
