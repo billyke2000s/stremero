@@ -65,7 +65,7 @@ The **Intros** top-menu tab opens `site/intros.html`. **Pick a style** shows eve
 | Group | Styles |
 | --- | --- |
 | Movie | Film Leader (3-2-1 countdown), Epic Trailer (lens flares and braams), Orbital Boot (gaming opener with a gameplay cue), Grand Curtain (theatre curtains and fanfare), Stage Lights (spotlight reveal), Hyperspace (warp jump), Noir Mystery (rain and typewriter) |
-| Cool | Neon Sign (flickering tubes), Glitch Signal (RGB split and corruption), Retro Drive (synthwave sun and grid), Pixel Start (8-bit blocks), Cabinet Power-On (CRT boot and electrical sound design), Power Surge (energy charge and shockwave) |
+| Cool | Neon Sign (flickering tubes), Glitch Signal (RGB split and corruption), Retro Drive (synthwave sun and grid), Pixel Start (8-bit blocks), Cabinet Power-On (CRT boot and electrical sound design), Woofer Wrecker (speaker cone and sub-bass drop), Power Surge (energy charge and shockwave) |
 | Classic | The Classic community template |
 
 Picking a style keeps the channel name (and the subtitle, if you changed it) and loads that style's colours, font, timing and sound. **Reset style** restores the current style completely. The Classic template starts with Obskyra / hub / community, the original Liberation Sans Bold font, black / white / orange colours, a 2.96-second timeline and the drum sting; its box, REC and icon controls are only shown for Classic.
