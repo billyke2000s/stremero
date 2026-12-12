@@ -722,67 +722,117 @@
         }},
 
       cabinet:{name:'Cabinet Power-On',group:'Cool',sound:'sounds/cabinet.mp3',soundName:'CRT power-up and arcade melody',
-        labels:{accent:'Cabinet trim',iconColor:'CRT phosphor'},
-        defaults:{title:'Obskyra',subtitle:'',background:'#061015',text:'#e3fff5',accent:'#e18641',
-          subtitleColor:'#a2dcce',iconColor:'#46e6ba',font:'monospace',weight:'700',fontSize:150,
-          subtitleSize:35,subtitleSpacing:10,y:49,subtitleY:65,lead:2.2,reveal:1.1,hold:2.7},
+        labels:{accent:'Colour fringe',iconColor:'CRT phosphor'},
+        defaults:{title:'Obskyra',subtitle:'',background:'#03060d',text:'#efffff',accent:'#9d69ec',
+          subtitleColor:'#b3e9ef',iconColor:'#4ce7df',font:'original',weight:'900',fontSize:226,
+          subtitleSize:35,subtitleSpacing:10,y:48,subtitleY:66,lead:2.2,reveal:1.1,hold:2.7},
         draw(r,c,t) {
           const s=r.settings,{a,b}=phases(s,t),box=titleBox(r);
-          const shell=ease(.64+a*1.5),grow=ease((a-.12)/.34);
-          const panel=c.createLinearGradient(0,87,0,993);
-          panel.addColorStop(0,'#38424a');panel.addColorStop(.12,'#1a2228');
-          panel.addColorStop(.77,'#11191e');panel.addColorStop(1,'#242f36');
-          c.save();c.globalAlpha=shell;
-          c.fillStyle=panel;rounded(c,174,79,1572,922,99);c.fill();
-          c.lineWidth=5;c.strokeStyle=rgba(s.accent,.7);c.stroke();
-          c.fillStyle='#030809';rounded(c,213,118,1494,819,84);c.fill();
+          const alive=ease((a-.045)/.56);
+          const focus=ease(b/.82);
+          const revealAt=t-s.lead;
+          const hit=revealAt<0?0:Math.exp(-7*revealAt);
+          const cx=box.x,cy=box.y;
+          const horizonY=cy+(1-focus)*12;
+          c.save();
+          c.globalCompositeOperation='screen';
+          const bloom=c.createRadialGradient(cx,cy,0,cx,cy,1110);
+          bloom.addColorStop(0,rgba(s.iconColor,alive*(.22+.16*hit)));
+          bloom.addColorStop(.28,rgba(s.iconColor,alive*.09));
+          bloom.addColorStop(.58,rgba(s.accent,alive*.105));
+          bloom.addColorStop(1,rgba(s.accent,0));
+          c.fillStyle=bloom;c.fillRect(0,0,1920,1080);
 
-          c.save();rounded(c,234,138,1452,778,73);c.clip();
-          const glass=c.createRadialGradient(960,500,25,960,500,820);
-          glass.addColorStop(0,rgba(s.iconColor,.24*grow+.15*ease(b)));
-          glass.addColorStop(1,rgba(s.iconColor,.02));
-          c.fillStyle=glass;c.fillRect(234,138,1452,778);
-          if(grow>0){
-            const half=389*grow;
-            c.beginPath();c.rect(234,527-half,1452,half*2);c.clip();
-            const sweep=c.createLinearGradient(234,0,1686,0);
-            sweep.addColorStop(0,rgba(s.iconColor,0));sweep.addColorStop(.5,rgba(s.iconColor,.76*(1-ease((a-.14)/.44))));
-            sweep.addColorStop(1,rgba(s.iconColor,0));c.fillStyle=sweep;
-            c.fillRect(234,523,1452,8);
-            c.fillStyle=rgba(s.iconColor,.10);
-            for(let y=142;y<916;y+=7)c.fillRect(234,y,1452,1);
-            c.fillStyle=rgba(s.iconColor,.14);
-            c.fillRect(234,143+((t*180)%773),1452,4);
+          // Briefly concentrate the raster into a line, then let the scan fill the glass.
+          const ignition=Math.sin(Math.PI*clamp((a-.03)/.68));
+          const height=2+alive*390;
+          const raster=c.createLinearGradient(0,horizonY-height,0,horizonY+height);
+          raster.addColorStop(0,rgba(s.iconColor,0));
+          raster.addColorStop(.43,rgba(s.iconColor,.055*alive));
+          raster.addColorStop(.5,rgba(s.iconColor,.11*alive));
+          raster.addColorStop(.57,rgba(s.accent,.06*alive));
+          raster.addColorStop(1,rgba(s.accent,0));
+          c.fillStyle=raster;c.fillRect(0,horizonY-height,1920,height*2);
+          const line=c.createLinearGradient(0,0,1920,0);
+          line.addColorStop(0,rgba(s.iconColor,0));
+          line.addColorStop(.24,rgba(s.accent,.38*(ignition+hit*.35)));
+          line.addColorStop(.5,rgba(s.text,.83*ignition+.26*hit));
+          line.addColorStop(.79,rgba(s.iconColor,.32*(ignition+hit*.35)));
+          line.addColorStop(1,rgba(s.iconColor,0));
+          c.fillStyle=line;c.fillRect(0,horizonY-1,1920,2);
+          c.globalAlpha=.23;c.fillRect(0,horizonY-10,1920,20);c.globalAlpha=1;
 
-            if(a>.4&&b<.28){
-              c.save();c.globalAlpha=1-ease(b/.28);
-              const w=488,x=960-w/2,y=557;
-              c.strokeStyle=rgba(s.iconColor,.78);c.lineWidth=2;
-              rounded(c,x-14,y-14,w+28,48,5);c.stroke();
-              const cells=Math.ceil(clamp((a-.4)/.6)*20);
-              c.fillStyle=s.iconColor;
-              for(let i=0;i<cells;i++)c.fillRect(x+i*(w/20),y,w/20-5,20);
-              c.restore();
-            }
+          for(let i=0;i<4;i++){
+            const sync=clamp((a-.22-i*.085)/.43);
+            const strength=Math.sin(Math.PI*sync)*(1-focus);
+            if(strength<=.001)continue;
+            const y=horizonY+(i%2?1:-1)*(30+sync*(245+i*42));
+            const band=c.createLinearGradient(180,0,1740,0);
+            band.addColorStop(0,rgba(s.iconColor,0));
+            band.addColorStop(.34,rgba(s.iconColor,.26*strength));
+            band.addColorStop(.62,rgba(s.accent,.31*strength));
+            band.addColorStop(1,rgba(s.accent,0));
+            c.fillStyle=band;c.fillRect(180,y,1560,2);
+            c.globalAlpha=.23;c.fillRect(180,y-6,1560,14);c.globalAlpha=1;
+          }
 
-            if(b>0){
-              const fit=Math.min(box.k,1360/box.w);
-              const halfWidth=box.w*fit/2;
-              const x=Math.max(280+halfWidth,Math.min(1640-halfWidth,box.x));
-              const y=Math.max(175+box.size*fit/2,Math.min(879-box.size*fit/2,box.y));
-              c.save();c.translate(x,y);c.scale(fit,fit);c.font=r.font(box.size);c.textAlign='center';c.textBaseline='middle';
-              const scan=ease(b/.76);
-              c.beginPath();c.rect(-box.w/2-16,-box.size*.7,box.w*scan+32,box.size*1.4);c.clip();
-              c.fillStyle=s.text;c.globalAlpha=ease(b/.22);
-              c.shadowColor=s.iconColor;c.shadowBlur=28;c.fillText(s.title,0,0);c.restore();
-              subtitle(r,ease((b-.55)/.45),{upper:true});
-            }
+          const staticRng=rng(306);
+          for(let i=0;i<85;i++){
+            const x=staticRng()*2080-80,travel=.3+staticRng()*.7;
+            const y=horizonY+(staticRng()-.5)*1200;
+            const wave=(.65+.35*Math.sin(t*3+i))*(1+hit);
+            const dx=(x-cx)*(.22*(1-alive)+t*.018*travel);
+            c.fillStyle=rgba(i%5?s.iconColor:s.accent,.18*travel*alive*wave);
+            c.fillRect(x+dx,y,2+14*travel*(1-focus*.73),1+travel);
           }
           c.restore();
-          c.fillStyle=rgba(s.iconColor,.35+.65*grow);c.beginPath();c.arc(1567,963,7,0,Math.PI*2);c.fill();
-          c.fillStyle=rgba(s.accent,.55);
-          for(let i=0;i<6;i++)c.fillRect(318+i*15,960,8,4);
-          c.restore();
+
+          if(alive>0){
+            c.save();
+            c.strokeStyle=rgba(s.iconColor,.13*alive+.08*hit);c.lineWidth=2;
+            c.beginPath();
+            const margin=124+38*(1-alive),length=54+80*alive;
+            for(const sx of [-1,1])for(const sy of [-1,1]){
+              const x=960+sx*(960-margin),y=540+sy*(540-margin);
+              c.moveTo(x-sx*length,y);c.lineTo(x,y);c.lineTo(x,y-sy*35);
+            }
+            c.stroke();
+            c.restore();
+          }
+
+          if(b>0){
+            const fit=Math.min(box.k,1510/box.w);
+            const width=box.w/2;
+            const h=box.size;
+            const separation=(1-focus)*18+hit*8;
+            c.save();c.translate(cx,cy);c.scale(fit,fit);c.transform(1,0,-.06*(1-focus),1,0,0);
+            c.textAlign='center';c.textBaseline='middle';c.font=r.font(h);
+            c.globalAlpha=ease(b/.18);
+            c.beginPath();
+            c.rect(-width-32,-h*.65,(box.w+64)*ease(b/.68),h*1.3);
+            c.clip();
+            c.fillStyle=rgba(s.accent,.53*(1-focus)+.13);c.fillText(s.title,-separation,2);
+            c.fillStyle=rgba(s.iconColor,.62*(1-focus)+.18);c.fillText(s.title,separation,-2);
+
+            const face=c.createLinearGradient(0,-h*.52,0,h*.54);
+            face.addColorStop(0,s.text);face.addColorStop(.43,s.text);
+            face.addColorStop(.58,mix(s.text,s.iconColor,.27));face.addColorStop(1,s.iconColor);
+            c.shadowColor=s.iconColor;c.shadowBlur=21+28*hit;
+            c.fillStyle=face;c.fillText(s.title,0,0);
+            c.restore();
+
+            const rule=ease((b-.46)/.54);
+            const span=Math.min(300,box.w*fit*.27)*rule;
+            const stroke=c.createLinearGradient(cx-span-1,0,cx+span+1,0);
+            stroke.addColorStop(0,rgba(s.accent,0));stroke.addColorStop(.5,rgba(s.iconColor,.92*rule));
+            stroke.addColorStop(1,rgba(s.accent,0));
+            c.fillStyle=stroke;c.fillRect(cx-span,cy+box.size*fit*.38+42,span*2,2);
+            subtitle(r,ease((b-.62)/.38),{upper:true});
+          }
+
+          c.fillStyle=rgba('#000000',.17*alive);
+          for(let y=4;y<1080;y+=8)c.fillRect(0,y,1920,1);
+          vignette(c,.66);
         }},
 
       surge:{name:'Power Surge',group:'Cool',sound:'sounds/surge.mp3',soundName:'Energy riser and impact',
