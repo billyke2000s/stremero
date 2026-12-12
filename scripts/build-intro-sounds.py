@@ -368,45 +368,8 @@ def cabinet():
     return out, total
 
 
-def woofer():
-    total, t = 6.4, timeline(6.4)
-    drop = 2.2
-    since = np.maximum(t - drop, 0)
-
-    def ramp(start, end):
-        p = np.clip((t - start) / (end - start), 0, 1)
-        return p * p * (3 - 2 * p)
-
-    rise = ramp(.10, 1.9) * (1 - ramp(1.93, 2.09))
-    air = bandpass(noise(len(t), 802), 230, 2800)
-    out = (sine(39 + 26*rise, t) + .38*sine(78 + 52*rise, t)) * rise * .22
-    out += air * rise * .31
-
-    # Keep a 70 Hz fundamental through the drop. Phase the higher harmonics
-    # around it so the low note stays clear and the rhythm has an audible edge.
-    phase = 2*np.pi*70*since
-    fade = ramp(drop, drop+.021) * (1 - ramp(5.79, 6.3))
-    step = np.floor(since/.42).astype(int)
-    cycle = since - step*.42
-    accented = np.where(step % 2 == 0, 1, .87)
-    groove = (.69 + .31*np.exp(-cycle*5.4))*accented
-    sub = 1.18*np.sin(phase)
-    overtones = (.29*np.sin(2*phase+.45) + .33*np.sin(3*phase+.10)
-                 + .20*np.sin(4*phase-.72) + .13*np.sin(5*phase-1.05))
-    out += (sub + overtones*groove) * groove * fade
-
-    # Two sharper transients line up with the existing cone and ring impacts.
-    for index, (at, level) in enumerate(((drop, 1), (drop+.84, .76))):
-        beat = timeline(.33)
-        punch = sine(70 + 88*np.exp(-beat*27), beat) * hit(beat, 0, .083, .004)
-        snap = bandpass(noise(len(beat), 803+index), 260, 2800) * hit(beat, 0, .039, .003)
-        place(out, (.46*punch + .30*snap)*level, at)
-
-    return np.tanh(1.25*out), total
-
-
 SOUNDS = {'leader': leader, 'trailer': trailer, 'orbital': orbital, 'curtain': curtain, 'stage': stage, 'warp': warp, 'noir': noir,
-          'neon': neon, 'glitch': glitch, 'synthwave': synthwave, 'arcade': arcade, 'cabinet': cabinet, 'woofer': woofer, 'surge': surge}
+          'neon': neon, 'glitch': glitch, 'synthwave': synthwave, 'arcade': arcade, 'cabinet': cabinet, 'surge': surge}
 
 
 def main():
