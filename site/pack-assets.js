@@ -86,7 +86,8 @@
     const base = new URL(url(files.base), location.href).href;
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
       '<title>' + escape(label) + '</title><base href="' + escape(base) + '"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}' +
-      files.css + '</style></head><body>' + files.html + script(files.js) + script(boot) +
+      files.css + (preview ? 'html,body{background:radial-gradient(ellipse at 30% 73%,#283342,transparent 65%),#111520!important}' : '') +
+      '</style></head><body>' + files.html + script(files.js) + script(boot) +
       (demo ? script(demo) : '') + '</body></html>';
   }
 

@@ -4,7 +4,7 @@
   --pack-line: #332e3a;
   max-width: 1370px;
   margin: 0 auto;
-  padding: 46px clamp(16px, 4vw, 56px) 60px;
+  padding: 100px clamp(16px, 4vw, 56px) 60px;
   color: #f6f1fa;
 }
 .pack [hidden] { display: none !important; }
@@ -55,7 +55,7 @@
 #pack-status[data-error="true"] { color: #ffb4b4; }
 .transition-export-frame { position: fixed; top: -12000px; left: -12000px; width: 1920px; height: 1080px; pointer-events: none; border: 0; }
 @media (max-width: 760px) {
-  .pack { padding-top: 25px; }
+  .pack { padding-top: 85px; }
   .pack-heading { align-items: start; flex-direction: column; }
   .pack-layout { grid-template-columns: 1fr; gap: 20px; }
   .pack-summary { position: static; }

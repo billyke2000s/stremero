@@ -32,7 +32,9 @@ async def check(origin):
         errors = []
         page.on('pageerror', lambda error: errors.append(str(error)))
         await page.goto(origin + '/pack.html')
-        assert await page.get_by_role('heading', name='Build a stream pack').is_visible()
+        heading = page.get_by_role('heading', name='Build a stream pack')
+        assert await heading.is_visible()
+        assert (await heading.bounding_box())['y'] >= (await page.locator('header').bounding_box())['height']
         assert await page.locator('#pack-order li').count() == 7
         assert await page.locator('#pack-intro').input_value() == 'orbital'
         assert await page.locator('#pack-transition').input_value() == 'galaxy-wipe'
@@ -122,6 +124,7 @@ async def check(origin):
 
         await page.set_viewport_size({'width': 390, 'height': 844})
         assert not await page.evaluate('document.documentElement.scrollWidth > innerWidth')
+        assert (await heading.bounding_box())['y'] >= (await page.locator('header').bounding_box())['height']
         assert not errors, errors
         await browser.close()
 
