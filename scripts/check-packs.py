@@ -123,6 +123,7 @@ async def check(origin):
                     assert webm.startswith(bytes.fromhex('1a45dfa3')) and len(webm) > 1000
 
         await page.set_viewport_size({'width': 390, 'height': 844})
+        await page.evaluate('window.scrollTo(0, 0)')
         assert not await page.evaluate('document.documentElement.scrollWidth > innerWidth')
         assert (await heading.bounding_box())['y'] >= (await page.locator('header').bounding_box())['height']
         assert not errors, errors
