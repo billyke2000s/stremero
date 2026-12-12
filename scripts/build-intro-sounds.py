@@ -308,8 +308,51 @@ def surge():
     return reverb(riser + crackle + impact, 2.0, .3, 64), total
 
 
-SOUNDS = {'leader': leader, 'trailer': trailer, 'orbital': orbital, 'curtain': curtain, 'warp': warp, 'noir': noir,
-          'neon': neon, 'glitch': glitch, 'synthwave': synthwave, 'arcade': arcade, 'surge': surge}
+def stage():
+    total, t = 8, timeline(8)
+    out = lowpass(noise(len(t), 81), 330) * .19 * np.minimum(t / 1.6, 1)
+    for at, freq in ((.372, 83), (1.023, 92), (1.643, 108), (2.263, 123)):
+        click = timeline(.16)
+        sound = .32 * sine(freq * np.exp(-click * 10) + 31, click)
+        sound += .18 * bandpass(noise(len(click), int(freq)), 950, 4100)
+        place(out, sound * np.exp(-click / .028), at)
+    chord = sum(lowpass(saw(note(n), t), 1500) + .4 * sine(note(n), t)
+                for n in ('C3', 'G3', 'C4', 'E4', 'G4'))
+    out += chord * hit(t, 3.1, 1.72, .078) * .13
+    drum = timeline(1.4)
+    boom = sine(83 * np.exp(-drum * 9) + 35, drum) * np.exp(-drum / .26)
+    place(out, boom * .69 + highpass(noise(len(drum), 82), 1600) * np.exp(-drum / .26) * .15, 3.1)
+    for i, n in enumerate(('C5', 'E5', 'G5')):
+        out += sine(note(n), t) * hit(t, 3.3 + i * .16, 1.15, .025) * .10
+    return out * (1 - np.clip((t - 6.5) / 1.5, 0, 1)), total
+
+
+def cabinet():
+    total, t = 6, timeline(6)
+    out = sine(63, t) * .035 * np.clip(t / .4, 0, 1)
+    static = timeline(.7)
+    relay = (bandpass(noise(len(static), 91), 430, 5000) * .27
+             + sine(480 * np.exp(-static * 11) + 58, static) * .29)
+    place(out, relay * np.exp(-static / .125), .27)
+    tick = timeline(.09)
+    for i, at in enumerate(np.arange(.96, 2.18, .17)):
+        place(out, sine(740+100*i, tick) * hit(tick, 0, .027) * .18, at)
+    phrase = ('C5', 'E5', 'G5', 'B5', 'C6')
+    for i, n in enumerate(phrase):
+        length = .66 if i == len(phrase)-1 else .19
+        tone = timeline(length)
+        voice = lowpass(square(note(n), tone, .28), 4300) * .31 + sine(note(n)/2, tone) * .20
+        envelope = hit(tone, 0, .21 if length>.2 else .082, .008)
+        at = 2.2 + i * .145
+        place(out, voice * envelope, at)
+        place(out, voice * envelope * .16, at + .20)
+    for n in ('C3', 'G3', 'C4'):
+        out += sine(note(n), t) * hit(t, 2.2, 1.0, .024) * .16
+    return out * (1 - np.clip((t - 4.5) / 1.5, 0, 1)), total
+
+
+SOUNDS = {'leader': leader, 'trailer': trailer, 'orbital': orbital, 'curtain': curtain, 'stage': stage, 'warp': warp, 'noir': noir,
+          'neon': neon, 'glitch': glitch, 'synthwave': synthwave, 'arcade': arcade, 'cabinet': cabinet, 'surge': surge}
 
 
 def main():
