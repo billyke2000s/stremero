@@ -835,7 +835,7 @@
           vignette(c,.66);
         }},
 
-      woofer:{name:'Woofer Wrecker',group:'Cool',sound:'sounds/woofer.mp3',soundName:'Sub-bass drop and speaker rumble',
+      woofer:{name:'Woofer Wrecker',group:'Cool',sound:'sounds/woofer.mp3?v=0550a0505f66',soundName:'Heavy bass drop and sustained low end',
         labels:{accent:'Speaker rim',iconColor:'Pressure rings'},
         defaults:{title:'Obskyra',subtitle:'',background:'#0b0809',text:'#fff1dd',accent:'#ff803e',
           subtitleColor:'#e6af86',iconColor:'#ff542c',font:'original',weight:'900',fontSize:192,
