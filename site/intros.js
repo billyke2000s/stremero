@@ -3,7 +3,7 @@
   const I=window.StremeroIntro,E=window.IntroExports;
   const $=id=>document.getElementById(id),form=$('intro-controls'),canvas=$('intro-canvas');
   const storageKey='stremero.intro.v1';
-  let settings=I.normalize(),assets={},defaultAudio='',cursor=I.duration(settings);
+  let settings=I.normalize(),assets={},defaultAudio='',cursor=previewTime(settings);
   const sounds={},classicMarkers=[['REC',0],['Upload',.75],['Play',1.36],['Your logo',2.4]];
   // Each style's own sound, fetched once when the style is first used.
   async function soundFor(id) {
@@ -14,6 +14,9 @@
   let playing=false,raf=0,epoch=0,ready=false,exportAbort=null,fontFace=null,assetBusy=false,playGeneration=0;
   const renderer=new I.Renderer(canvas,settings),audio=new E.AudioTrack();
   function status(text,error=false) {$('intro-status').textContent=text;$('intro-status').classList.toggle('error',error);}
+  function previewTime(s) {
+    return s.template==='orbital' ? I.orbitalTimeline(s).cue+.2 : I.duration(s);
+  }
   function syncForm() {
     for(const key of Object.keys(I.DEFAULTS)){
       const input=form.elements.namedItem(key);if(!input)continue;
@@ -21,10 +24,17 @@
     }
     for(const output of form.querySelectorAll('[data-output]'))output.textContent=settings[output.dataset.output]+'%';
     $('intro-seek').max=I.duration(settings);
+    updateMarkers();
   }
   function updateTime() {
     const duration=I.duration(settings);$('intro-seek').value=cursor;
     $('timecode').textContent=`${cursor.toFixed(2)} / ${duration.toFixed(2)}s`;
+    if(settings.template==='orbital'){
+      const {countdown,cue,fade}=I.orbitalTimeline(settings);
+      $('stage-name').textContent=cursor>=fade?'Fade out':cursor>=cue?'Cut to gameplay':
+        cursor>=countdown?'Countdown':cursor<settings.lead?'Build-up':'Reveal';
+      return;
+    }
     if(settings.template!=='classic'){$('stage-name').textContent=cursor<settings.lead?'Build-up':cursor<settings.lead+settings.reveal?'Reveal':'Title';return;}
     const t=settings.lead?cursor/settings.lead*1.64:1.64;
     $('stage-name').textContent=cursor>=settings.lead?'Logo':t<.55?'Recording':t<1.12?'Upload':'Play';
@@ -70,9 +80,9 @@
   form.addEventListener('input',e=>{
     const input=e.target;if(!Object.hasOwn(I.DEFAULTS,input.name))return;
     pause();settings=I.normalize({...settings,[input.name]:input.type==='checkbox'?input.checked:input.value});
-    renderer.update(settings);cursor=I.duration(settings);syncForm();draw();persist();
+    renderer.update(settings);cursor=previewTime(settings);syncForm();draw();persist();
   });
-  $('play-intro').addEventListener('click',()=>play(cursor>=I.duration(settings)?0:cursor));
+  $('play-intro').addEventListener('click',()=>play(cursor>=I.duration(settings)||(settings.template==='orbital'&&cursor===previewTime(settings))?0:cursor));
   $('pause-intro').addEventListener('click',pause);$('replay-intro').addEventListener('click',()=>play(0));
   $('intro-seek').addEventListener('input',()=>{pause();cursor=Number($('intro-seek').value);draw();});
   $('stage-markers').addEventListener('click',e=>{
@@ -85,14 +95,26 @@
   function styleControls() {
     const id=settings.template,tpl=I.templates[id],classic=id==='classic';
     form.querySelectorAll('[data-classic]').forEach(el=>el.hidden=!classic);
-    const names={accent:'Orange box',text:'Channel name',subtitleColor:'Subtitle',iconColor:'Opening icons',lead:'Opening · seconds'};
+    const names={accent:'Orange box',text:'Channel name',subtitleColor:'Subtitle',iconColor:'Opening icons',lead:'Opening · seconds',subtitle:'Subtitle',showSubtitle:'Subtitle'};
     if(!classic)Object.assign(names,{accent:'Accent',iconColor:'Effects',lead:'Build-up · seconds'},tpl.labels);
     form.querySelectorAll('[data-label]').forEach(el=>el.textContent=names[el.dataset.label]);
     $('template-badge').textContent=tpl.name+' · editable';
-    const marks=classic?classicMarkers:[['Start',0],['Build-up',settings.lead*.6],['Reveal',settings.lead+settings.reveal*.35],['Title',I.duration(settings)]];
-    $('stage-markers').replaceChildren(...marks.map(([label,at])=>{const b=document.createElement('button');b.type='button';b.dataset.stage=at;b.textContent=label;return b;}));
+    form.elements.namedItem('hold').min=id==='orbital'?4.8:.1;
+    $('orbital-cut-hint').hidden=id!=='orbital';
     document.querySelectorAll('.template-card').forEach(card=>card.setAttribute('aria-pressed',String(card.dataset.template===id)));
     if(!assets.audioName)$('audio-name').textContent=soundName();
+  }
+  function updateMarkers() {
+    const marks=settings.template==='classic'?classicMarkers:
+      [['Start',0],['Build-up',settings.lead*.6],['Reveal',settings.lead+settings.reveal*.35],['Title',I.duration(settings)]];
+    if(settings.template==='orbital'){
+      const {countdown,cue}=I.orbitalTimeline(settings);
+      marks.splice(3,1,['Countdown',countdown],['Gameplay cut',cue]);
+    }
+    $('stage-markers').replaceChildren(...marks.map(([label,at])=>{
+      const button=document.createElement('button');
+      button.type='button';button.dataset.stage=at;button.textContent=label;return button;
+    }));
   }
   $('fullscreen-intro').addEventListener('click',()=>{$('preview-surface').requestFullscreen?.().catch(()=>status('Fullscreen is unavailable in this browser.',true));});
   $('reset-intro').addEventListener('click',()=>{
@@ -101,12 +123,12 @@
     assets.customFont=null;assets.customFontName='';assets.background=null;assets.audio=defaultAudio;assets.audioName='';
     $('custom-font-option').disabled=true;$('font-name').textContent='';$('audio-name').textContent=soundName();$('remove-background').hidden=true;styleControls();
     for(const id of ['font-file','audio-file','background-file','load-project'])$(id).value='';
-    renderer.backgroundImage=null;renderer.update(settings);cursor=I.duration(settings);syncForm();draw();persist();status(I.templates[settings.template].name+' words, font, colours, timing and sound restored.');
+    renderer.backgroundImage=null;renderer.update(settings);cursor=previewTime(settings);syncForm();draw();persist();status(I.templates[settings.template].name+' words, font, colours, timing and sound restored.');
   });
   async function upload(id,handler) {
     $(id).addEventListener('change',async()=>{
       if(!$(id).files[0])return;pause();assetLock(true);
-      try{await handler($(id).files[0]);renderer.update(settings);cursor=I.duration(settings);syncForm();draw();persist();status('Updated. Your upload stays on this device.');}
+      try{await handler($(id).files[0]);renderer.update(settings);cursor=previewTime(settings);syncForm();draw();persist();status('Updated. Your upload stays on this device.');}
       catch(error){status(error.message,true);}finally{assetLock(false);$(id).value='';}
     });
   }
@@ -165,7 +187,7 @@
       const result=await E.record({settings:{...settings},assets:{...assets},width:Number($('video-size').value),fps:Number($('video-fps').value),signal:exportAbort.signal,onProgress:p=>{$('export-progress').value=p;cursor=p*I.duration(settings);draw();}});
       E.download(result.blob,filename(result.extension));status('Your '+result.extension.toUpperCase()+' video is ready.');
     }catch(error){status(error.name==='AbortError'?'Video export cancelled.':error.message,error.name!=='AbortError');}
-    finally{exportAbort=null;controls.forEach((el,i)=>el.disabled=disabled[i]);$('export-progress').hidden=true;$('cancel-export').hidden=true;cursor=I.duration(settings);draw();}
+    finally{exportAbort=null;controls.forEach((el,i)=>el.disabled=disabled[i]);$('export-progress').hidden=true;$('cancel-export').hidden=true;cursor=previewTime(settings);draw();}
   });
   $('cancel-export').addEventListener('click',()=>exportAbort?.abort());
   window.addEventListener('pagehide',()=>{pause();exportAbort?.abort();audio.context?.close();});
@@ -179,9 +201,9 @@
       card.setAttribute('role','listitem');card.setAttribute('aria-pressed',String(id===settings.template));card.setAttribute('aria-label',tpl.name+' ('+tpl.group+')');
       const thumb=document.createElement('canvas');thumb.width=384;thumb.height=216;
       const label=document.createElement('span');label.append(tpl.name);const tag=document.createElement('small');tag.textContent=tpl.group;label.append(tag);
-      card.append(thumb,label);card.thumb=new I.Renderer(thumb,thumbSettings(id));card.thumb.draw(1e9);
+      card.append(thumb,label);card.thumb=new I.Renderer(thumb,thumbSettings(id));card.thumb.draw(previewTime(card.thumb.settings));
       let raf=0;
-      const stop=()=>{cancelAnimationFrame(raf);card.thumb.draw(1e9);};
+      const stop=()=>{cancelAnimationFrame(raf);card.thumb.draw(previewTime(card.thumb.settings));};
       card.addEventListener('pointerenter',()=>{const start=performance.now(),d=I.duration(card.thumb.settings);
         const frame=now=>{const t=((now-start)/1000)%(d+.8);card.thumb.draw(Math.min(t,d));raf=requestAnimationFrame(frame);};raf=requestAnimationFrame(frame);});
       card.addEventListener('pointerleave',stop);
@@ -190,7 +212,7 @@
     }));
     applyFilter();
   }
-  function refreshThumbs() {clearTimeout(thumbTimer);thumbTimer=setTimeout(()=>document.querySelectorAll('.template-card').forEach(card=>{card.thumb.update(thumbSettings(card.dataset.template));card.thumb.draw(1e9);}),250);}
+  function refreshThumbs() {clearTimeout(thumbTimer);thumbTimer=setTimeout(()=>document.querySelectorAll('.template-card').forEach(card=>{card.thumb.update(thumbSettings(card.dataset.template));card.thumb.draw(previewTime(card.thumb.settings));}),250);}
   form.addEventListener('input',e=>{if(e.target.name==='title'||e.target.name==='font')refreshThumbs();});
   let filter='all';
   function applyFilter() {document.querySelectorAll('.template-card').forEach(card=>card.hidden=filter!=='all'&&card.dataset.group!==filter);}
@@ -223,7 +245,7 @@
     const [font,fontRegular,sound,license]=await Promise.all([E.dataURL('_intros/LiberationSans-Bold.ttf'),E.dataURL('_intros/LiberationSans-Regular.ttf'),soundFor(settings.template),fetch('_intros/FONT-LICENSE.txt').then(r=>{if(!r.ok)throw new Error('Could not load the font license.');return r.text();})]);
     await E.loadFont(font,'Stremero Original','700 900');await E.loadFont(fontRegular,'Stremero Original','100 600');
     assets={font,fontRegular,audio:sound,fontLicense:license,customFont:null,background:null};defaultAudio=sound;
-    ready=true;renderer.update(settings);cursor=I.duration(settings);syncForm();styleControls();buildPicker();draw();assetLock(false);
+    ready=true;renderer.update(settings);cursor=previewTime(settings);syncForm();styleControls();buildPicker();draw();assetLock(false);
     $('replay-intro').disabled=false;$('save-project').disabled=false;
     if(!E.videoType()){$('export-video').disabled=true;$('video-hint').textContent='This browser cannot record video. Download HTML to play your intro in OBS or open this page in Chrome or Edge.';}
     status('Original styling loaded. Change any setting, then press Play intro.');

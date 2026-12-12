@@ -147,12 +147,23 @@ async def check(origin, temporary):
             assert await page.evaluate('introStudio.settings.title') == 'StyleCheck'
             assert await page.locator(f'.template-card[data-template="{template}"]').get_attribute('aria-pressed') == 'true'
             assert await page.evaluate('introStudio.assets.audio.startsWith("data:audio/")'), template
-            for moment in ['introStudio.settings.lead*.6+.01', 'StremeroIntro.duration(introStudio.settings)*.5', 'StremeroIntro.duration(introStudio.settings)']:
+            last_lit_frame = ('StremeroIntro.orbitalTimeline(introStudio.settings).cue'
+                              if template == 'orbital' else 'StremeroIntro.duration(introStudio.settings)')
+            for moment in ['introStudio.settings.lead*.6+.01', 'StremeroIntro.duration(introStudio.settings)*.5', last_lit_frame]:
                 lit = await page.evaluate("""m => {
                   const r=introStudio.renderer;r.draw(eval(m));const d=r.ctx.getImageData(0,0,1920,1080).data;
                   let n=0;for(let i=0;i<d.length;i+=4*97)if(d[i]+d[i+1]+d[i+2]>90)n++;return n;
                 }""", moment)
                 assert lit > 50, (template, moment, lit)
+            if template == 'orbital':
+                await page.get_by_role('button', name='Countdown', exact=True).click()
+                assert await page.locator('#stage-name').inner_text() == 'Countdown'
+                await page.get_by_role('button', name='Gameplay cut', exact=True).click()
+                assert await page.locator('#stage-name').inner_text() == 'Cut to gameplay'
+                assert await page.evaluate("""() => {
+                  const r=introStudio.renderer;r.draw(StremeroIntro.duration(introStudio.settings));
+                  return [...r.ctx.getImageData(960,540,1,1).data].join() === '0,0,0,255';
+                }""")
             classic_only = await page.locator('[name=suffix]').is_visible()
             assert classic_only == (template == 'classic'), template
         assert await page.locator('#audio-name').inner_text() == 'Classic drum sting'

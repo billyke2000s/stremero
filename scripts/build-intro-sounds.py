@@ -123,6 +123,36 @@ def trailer():
     return reverb(out + shimmer, 2.0, .3, 9), total
 
 
+def orbital():
+    total = 15
+    t = timeline(total)
+    lead = 5
+
+    def smooth(start, end):
+        p = np.clip((t - start) / (end - start), 0, 1)
+        return p * p * (3 - 2 * p)
+
+    rise = smooth(.5, lead) * (1 - smooth(lead, lead + .35))
+    bed = smooth(0, 2.4)
+    pad = sum(sine(note(n) * (1 + .002 * index), t) * level
+              for index, (n, level) in enumerate([
+                  ('D1', .11), ('A1', .07), ('D2', .05), ('A2', .02), ('F3', .016)
+              ]))
+    air = bandpass(noise(len(t), 71), 180, 3900)
+    rumble = lowpass(noise(len(t), 72), 160)
+    out = pad * bed * (.45 + rise) + air * (.035 * bed + .24 * rise) + rumble * .35 * rise
+    out += sum(lowpass(saw(note(n), t), 900) for n in ('D2', 'A2', 'D3')) * hit(t, lead, 1.5, .04) * .17
+    boom = timeline(1.7)
+    place(out, sine(74 * np.exp(-boom * 7) + 36, boom) * np.exp(-boom / .39) * .65, lead)
+    chime = timeline(.7)
+    for at, key in ((10.2, 'D5'), (11.2, 'F5'), (12.2, 'A5')):
+        f = note(key)
+        pulse = sine(f, chime) + .23 * sine(f * 2.02, chime)
+        place(out, pulse * hit(chime, 0, .12, .009) * .18, at)
+    for key in ('D4', 'A4', 'D5', 'F5'):
+        out += (sine(note(key), t) + .13 * sine(2 * note(key), t)) * hit(t, 13.2, .38, .025) * .10
+    return out * (1 - smooth(14.2, 15)), total
+
 def curtain():
     total, t = 4.4, timeline(4.4)
     out = np.zeros_like(t)
@@ -278,7 +308,7 @@ def surge():
     return reverb(riser + crackle + impact, 2.0, .3, 64), total
 
 
-SOUNDS = {'leader': leader, 'trailer': trailer, 'curtain': curtain, 'warp': warp, 'noir': noir,
+SOUNDS = {'leader': leader, 'trailer': trailer, 'orbital': orbital, 'curtain': curtain, 'warp': warp, 'noir': noir,
           'neon': neon, 'glitch': glitch, 'synthwave': synthwave, 'arcade': arcade, 'surge': surge}
 
 
