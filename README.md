@@ -58,6 +58,16 @@ Build them with `python3 scripts/build-game-overlays.py "Fireside Cabin" "Silent
 
 The Halloween themes are a normal category in Browse. Old `?collection=halloween` links open the gallery with the Halloween category picked. Their themes are defined in `scripts/seasonal_themes.py` and built into `site/Halloween/`. Build individual themes with `python3 scripts/build-game-overlays.py "Pumpkin Hour" "Midnight Coven" "Widow Silk"`, then run `python3 scripts/add-transitions.py`, `node scripts/build-scenes-headless.mjs "Pumpkin Hour" "Midnight Coven" "Widow Silk"` and `node scripts/build-catalog.mjs`. The headless scene builder runs the editor’s same pure export engine in Node, so it needs no browser installation.
 
+## Build a stream pack
+
+**Build a pack** starts with Starship HUD, all five scenes, Orbital Boot and Galaxy Wipe. Choose your base and scenes, swap the intro or stinger, then enter a channel name and accent for the scenes and intro. The artwork of each stinger stays as designed. Everything runs locally in the browser.
+
+**Save project** keeps the pack selections and uploads in a single JSON file. The builder can also open older overlay, intro and transition projects. Advanced Editor projects can be attached to the pack and reopened in the Editor to work on their layers.
+
+**Download pack** creates a ZIP with a setup checklist, browser-source HTML for the selected OBS scenes, StreamElements widget files, the standalone intro, and an editable stinger. On browsers that support VP9 encoding, the ZIP also includes the transparent stinger WebM with the cut time in the checklist. The existing intro and transition editors remain available for fine controls.
+
+Run `python3 scripts/check-packs.py` to check the builder, legacy imports, save/open, mobile layout and ZIP contents.
+
 ## Intro maker
 
 The **Intros** top-menu tab opens `site/intros.html`. **Pick a style** shows every intro as a card (hover to preview, filter by Movie / Cool / Classic):

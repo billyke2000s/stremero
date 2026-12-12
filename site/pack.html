@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#16131b">
+  <title>Build a Stream Pack — Stremero</title>
+  <meta name="description" content="Pick your stream scenes, intro and OBS stinger, then download a matching pack.">
+  <link rel="stylesheet" href="site.css?v=b83f86efae70">
+  <link rel="stylesheet" href="pack.css?v=2ef768e54bac">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="index.html">Stremero</a>
+  <a class="browse" href="index.html">Browse</a>
+  <a class="browse editor-link" href="editor.html">Editor</a>
+  <a class="browse" href="intros.html">Intros</a>
+  <a class="browse" href="transitions.html">Transitions</a>
+  <a class="browse" href="pack.html" aria-current="page">Build a pack</a>
+</header>
+<main class="pack">
+  <div class="pack-heading">
+    <div>
+      <h1>Build a stream pack</h1>
+      <p>Pick a look, add the pieces you need, and take the whole set into OBS.</p>
+    </div>
+    <div class="pack-project">
+      <button type="button" class="ghost" id="pack-open">Open project</button>
+      <button type="button" class="ghost" id="pack-save">Save project</button>
+      <input type="file" id="pack-open-file" accept=".json,application/json" hidden>
+    </div>
+  </div>
+  <noscript><p>Enable JavaScript to build or download your pack.</p></noscript>
+  <div class="pack-layout">
+    <form class="pack-counter" id="pack-form">
+      <fieldset>
+        <legend>Pick a base</legend>
+        <div class="pack-bases" id="pack-bases"></div>
+        <label class="pack-field pack-gallery">More overlay bases<select id="pack-overlay" name="overlay" aria-label="Overlay base"></select></label>
+      </fieldset>
+      <fieldset>
+        <legend>Add your scenes</legend>
+        <div class="pack-checks" id="pack-scenes"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Choose your extras</legend>
+        <div class="pack-pair">
+          <label class="pack-field">Intro<select name="intro" id="pack-intro"></select></label>
+          <label class="pack-field">OBS stinger<select name="transition" id="pack-transition"></select></label>
+        </div>
+        <label class="pack-check"><input type="checkbox" name="transitionSound" id="pack-transition-sound"> Include stinger sound</label>
+      </fieldset>
+      <fieldset>
+        <legend>Make it yours</legend>
+        <div class="pack-pair pack-branding">
+          <label class="pack-field">Channel name<input name="title" id="pack-title" maxlength="32" autocomplete="off"></label>
+          <label class="pack-field">Accent colour<input type="color" id="pack-accent" name="accent"></label>
+        </div>
+        <label class="pack-field pack-upload">Background image <small>Optional PNG, JPG or WebP, up to 8 MB</small>
+          <input type="file" id="pack-upload" accept="image/png,image/jpeg,image/webp">
+        </label>
+        <div class="pack-background" id="pack-background" hidden>
+          <span id="pack-background-name"></span>
+          <button type="button" class="ghost" id="pack-remove">Remove</button>
+        </div>
+        <div class="pack-background" id="pack-editor-attachment" hidden>
+          <span>Advanced Editor project attached</span>
+          <button type="button" class="ghost" id="pack-editor-download">Download project</button>
+          <button type="button" class="ghost" id="pack-editor-remove">Remove</button>
+        </div>
+      </fieldset>
+    </form>
+
+    <aside class="pack-summary" aria-label="Preview and download">
+      <div class="pack-preview-tabs" id="pack-preview-tabs" role="group" aria-label="Preview items"></div>
+      <div class="pack-preview" id="pack-preview" aria-busy="false"></div>
+      <div class="pack-preview-actions">
+        <h2 id="pack-preview-label">Gameplay</h2>
+        <button type="button" class="ghost" id="pack-play" hidden>Play preview</button>
+      </div>
+      <div class="pack-order">
+        <h2>Your pack</h2>
+        <ul id="pack-order"></ul>
+        <p id="pack-codec" hidden>Use Chrome or Edge to encode a WebM stinger. The ZIP can also include its editable HTML.</p>
+        <div class="pack-export">
+          <button type="button" id="pack-download">Download pack</button>
+          <button type="button" class="ghost" id="pack-cancel" hidden>Cancel</button>
+        </div>
+        <p id="pack-status" role="status" aria-live="polite"></p>
+      </div>
+    </aside>
+  </div>
+</main>
+<script src="catalog.js?v=5a247916ea8d"></script>
+<script src="transitions-list.js?v=d7d5e42cdbed"></script>
+<script src="project-files.js?v=b2ac559247a5"></script>
+<script src="intro-renderer.js?v=373399b45d24"></script>
+<script src="intro-export.js?v=d7590ccf4627"></script>
+<script src="transition-export.js?v=b7e942561789"></script>
+<script src="pack-assets.js?v=beb7dd38b1b3"></script>
+<script src="pack.js?v=823dc36706ac"></script>
+</body>
+</html>
