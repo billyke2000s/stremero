@@ -371,38 +371,38 @@ def cabinet():
 def woofer():
     total, t = 6.4, timeline(6.4)
     drop = 2.2
-    elapsed = np.maximum(t - drop, 0)
+    since = np.maximum(t - drop, 0)
 
-    def smooth(start, end):
+    def ramp(start, end):
         p = np.clip((t - start) / (end - start), 0, 1)
         return p * p * (3 - 2 * p)
 
-    rise = smooth(.12, 1.94) * (1 - smooth(2.00, 2.16))
-    riser_freq = 42 + 24 * rise
-    out = (sine(riser_freq, t) + .36 * sine(riser_freq*2, t)) * rise * .22
-    out += bandpass(noise(len(t), 802), 180, 1200) * rise * .37
+    rise = ramp(.10, 1.9) * (1 - ramp(1.93, 2.09))
+    air = bandpass(noise(len(t), 802), 230, 2800)
+    out = (sine(39 + 26*rise, t) + .38*sine(78 + 52*rise, t)) * rise * .22
+    out += air * rise * .31
 
-    # Pull the pitch down on impact, then hold the bass under the title.
-    pitch = 61 - 5 * smooth(3.03, 3.17) + 13 * np.exp(-elapsed*16)
-    pitch += 3 * np.sin(2*np.pi*2.2*elapsed) * smooth(2.35, 2.7)
-    phase = 2*np.pi*np.cumsum(pitch)/RATE
-    pulse = .79 + .21 * (.5 + .5*np.cos(2*np.pi*elapsed/.42))
-    sustain = smooth(drop, drop+.024) * (1 - smooth(5.64, 6.28)) * pulse
-    # Upper harmonics keep the bass rhythm audible on speakers with little sub extension.
-    sub = np.sin(phase) * .91
-    growl = (.41*np.sin(2*phase-.15) + .32*np.sin(3*phase-.85)
-             + .21*np.sin(4*phase-1.17) + .14*np.sin(5*phase-1.58)
-             + .075*np.sin(6*phase-2.0))
-    texture = .73 + .27 * (.5 + .5*np.sin(2*np.pi*2.38*elapsed))
-    out += np.tanh(1.55*(sub + growl*texture)) * sustain * .92
+    # Keep a 70 Hz fundamental through the drop. Phase the higher harmonics
+    # around it so the low note stays clear and the rhythm has an audible edge.
+    phase = 2*np.pi*70*since
+    fade = ramp(drop, drop+.021) * (1 - ramp(5.79, 6.3))
+    step = np.floor(since/.42).astype(int)
+    cycle = since - step*.42
+    accented = np.where(step % 2 == 0, 1, .87)
+    groove = (.69 + .31*np.exp(-cycle*5.4))*accented
+    sub = 1.18*np.sin(phase)
+    overtones = (.29*np.sin(2*phase+.45) + .33*np.sin(3*phase+.10)
+                 + .20*np.sin(4*phase-.72) + .13*np.sin(5*phase-1.05))
+    out += (sub + overtones*groove) * groove * fade
 
-    for index, (at, level) in enumerate(((drop, 1), (drop + .84, .75))):
-        beat = timeline(.42)
-        low = sine(54 + 84*np.exp(-beat*24), beat) * hit(beat, 0, .091, .006)
-        snap = bandpass(noise(len(beat), 803 + index), 190, 3100) * hit(beat, 0, .047, .004)
-        place(out, (low*.62 + snap*.36)*level, at)
+    # Two sharper transients line up with the existing cone and ring impacts.
+    for index, (at, level) in enumerate(((drop, 1), (drop+.84, .76))):
+        beat = timeline(.33)
+        punch = sine(70 + 88*np.exp(-beat*27), beat) * hit(beat, 0, .083, .004)
+        snap = bandpass(noise(len(beat), 803+index), 260, 2800) * hit(beat, 0, .039, .003)
+        place(out, (.46*punch + .30*snap)*level, at)
 
-    return np.tanh(1.04*out), total
+    return np.tanh(1.25*out), total
 
 
 SOUNDS = {'leader': leader, 'trailer': trailer, 'orbital': orbital, 'curtain': curtain, 'stage': stage, 'warp': warp, 'noir': noir,
