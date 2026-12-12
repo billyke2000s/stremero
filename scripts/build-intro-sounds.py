@@ -368,8 +368,36 @@ def cabinet():
     return out, total
 
 
+def woofer():
+    total, t = 6.4, timeline(6.4)
+    drop = 2.2
+
+    def smooth(start, end):
+        p = np.clip((t - start) / (end - start), 0, 1)
+        return p * p * (3 - 2 * p)
+
+    # Sub pressure builds under the air sweep. Leave a short gap before the hit.
+    rise = smooth(.18, 1.94) * (1 - smooth(1.96, 2.15))
+    out = (sine(38 + 14 * rise, t) + .22 * sine(76 + 28 * rise, t)) * rise * .18
+    out += bandpass(noise(len(t), 801), 140, 2200) * rise * .29
+    out += lowpass(noise(len(t), 802), 290) * smooth(.06, 1.55) * (1 - smooth(1.96, 2.13)) * .39
+
+    for index, (at, level, tail) in enumerate(((drop, 1, .54), (drop + .84, .62, .42))):
+        beat = timeline(1.8)
+        freq = 43 + (34 - 7 * index) * np.exp(-beat * 10)
+        body = sine(freq, beat) + .23 * sine(freq * 2, beat) + .12 * sine(freq * 3, beat)
+        low = body * hit(beat, 0, tail, .016)
+        punch = sine(81 + 60 * np.exp(-beat * 16), beat) * hit(beat, 0, .075, .009) * .26
+        air = bandpass(noise(len(beat), 803 + index), 230, 3000) * hit(beat, 0, .072, .004) * .27
+        place(out, (low + punch + air) * level, at)
+
+    tail = smooth(drop+.05, drop+.27) * (1 - smooth(3.38, 6.32))
+    out += (sine(43, t) + .23 * sine(86, t)) * tail * .16
+    return out, total
+
+
 SOUNDS = {'leader': leader, 'trailer': trailer, 'orbital': orbital, 'curtain': curtain, 'stage': stage, 'warp': warp, 'noir': noir,
-          'neon': neon, 'glitch': glitch, 'synthwave': synthwave, 'arcade': arcade, 'cabinet': cabinet, 'surge': surge}
+          'neon': neon, 'glitch': glitch, 'synthwave': synthwave, 'arcade': arcade, 'cabinet': cabinet, 'woofer': woofer, 'surge': surge}
 
 
 def main():
