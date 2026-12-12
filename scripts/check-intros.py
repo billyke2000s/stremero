@@ -256,3 +256,5 @@ if __name__ == '__main__':
             asyncio.run(check('http://127.0.0.1:' + str(server.server_port), pathlib.Path(temp)))
     finally:
         server.shutdown()
+
+    subprocess.run([os.sys.executable, str(ROOT / 'scripts' / 'check-packs.py')], check=True)
