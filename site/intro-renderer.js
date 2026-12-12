@@ -37,6 +37,7 @@
       for (const key of Object.keys(DEFAULTS).filter(k => typeof DEFAULTS[k] === 'boolean')) {
         if (typeof value[key] === 'boolean') s[key] = value[key];
       }
+      if (s.template === 'orbital') s.hold = Math.max(4.8,s.hold);
       if (Object.hasOwn(fonts, value.font)) s.font = value.font;
       if (['400','700','900'].includes(value.weight)) s.weight = value.weight;
       return s;
@@ -136,6 +137,241 @@
     const NEON_TITLE=[[0,.06],[.14,.2],[.32,.36],[.42,.7],[.78,99]],NEON_SUB=[[.6,.65],[.72,.75],[.9,99]];
     const lit=(table,x)=>table.some(([a,b])=>x>=a&&x<b);
 
+    function orbitalAtmosphere() {
+      const surface = document.createElement('canvas');
+      surface.width = 960;
+      surface.height = 540;
+      const c = surface.getContext('2d');
+      const random = rng(407);
+      c.globalCompositeOperation = 'screen';
+      for (let i = 0; i < 110; i++) {
+        const x = random() * 1150 - 85;
+        const y = 272 + (x - 480) * .16 + (random() - .5) * 205;
+        const radius = 26 + random() * 145;
+        const fog = c.createRadialGradient(x, y, 0, x, y, radius);
+        fog.addColorStop(0, rgba(i % 5 ? '#285a9d' : '#675585', .035 + random() * .20));
+        fog.addColorStop(.42, rgba('#214675', .045));
+        fog.addColorStop(1, rgba('#214675', 0));
+        c.fillStyle = fog;
+        c.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+      }
+      return surface;
+    }
+
+    const orbitalProgress = (value, start, end) => {
+      const p = clamp((value - start) / (end - start));
+      return p * p * (3 - 2 * p);
+    };
+
+    function orbitalTimeline(settings) {
+      const end = duration(settings);
+      return {countdown: end - 4.8, cue: end - 1.8, fade: end - .8, end};
+    }
+
+    function drawOrbital(r, c, t) {
+      const s = r.settings;
+      const box = titleBox(r);
+      const {countdown, cue, fade, end} = orbitalTimeline(s);
+      const since = t - s.lead;
+      const opening = orbitalProgress(t, 0, 1.6);
+      const buildup = (s.lead ? orbitalProgress(t, Math.min(.45,s.lead/2), s.lead) : 1);
+      const aftermath = orbitalProgress(since, .15, 3.4);
+      const closing = orbitalProgress(t, fade, end);
+      const impact = since < 0 ? 0 : Math.exp(-since * 2.7);
+      const cx = 960 - 125 * (1 - buildup);
+      const cy = 535 + 29 * buildup + 28 * aftermath;
+      const radius = 350 + 79 * buildup + 21 * aftermath;
+
+      if (!r.orbitalScene) {
+        const random = rng(24);
+        const stars = Array.from({length: 230}, () => ({
+          x: random() * 2180 - 130, y: random() * 1180 - 50,
+          depth: .1 + random() * .9, size: .5 + random() ** 3 * 2.25,
+          phase: random() * Math.PI * 2
+        }));
+        r.orbitalScene = {fog: orbitalAtmosphere(), stars};
+      }
+      const {fog, stars} = r.orbitalScene;
+      c.drawImage(fog, -60 - t * 8, -75 - t * 2, 2090 + t * 16, 1240 + t * 4);
+
+      c.save();
+      c.translate(960, 540);
+      for (const star of stars) {
+        const x = star.x - 960, y = star.y - 540;
+        const drift = 1 + t * star.depth * .013;
+        const twinkle = .74 + .26 * Math.sin(t * 1.6 + star.phase);
+        c.fillStyle = rgba('#c7ddff', twinkle * (.2 + star.depth * .53));
+        c.fillRect(x * drift, y * drift, star.size, star.size);
+      }
+      c.restore();
+
+      // The dark planet crosses in front of the light, leaving a lit edge.
+      const lightX = cx + radius * .45;
+      const lightY = cy - radius * .83;
+      const haloSize = 180 + 300 * buildup;
+      const halo = c.createRadialGradient(lightX, lightY, 1, lightX, lightY, haloSize);
+      halo.addColorStop(0, rgba('#d8ecff', .62 + impact * .24));
+      halo.addColorStop(.22, rgba('#518cf1', .41));
+      halo.addColorStop(.6, rgba('#395dc0', .14));
+      halo.addColorStop(1, rgba('#2850a0', 0));
+      c.fillStyle = halo;
+      c.fillRect(lightX - haloSize, lightY - haloSize, haloSize * 2, haloSize * 2);
+
+      c.save();
+      c.translate(cx, cy);
+      c.rotate(-.22);
+      for (let i = 0; i < 6; i++) {
+        c.strokeStyle = rgba(i === 2 ? '#b5daff' : '#618deb', (.03 + buildup * .1) * (1 - i * .105));
+        c.lineWidth = 1 + (i === 2 ? 1 : 0);
+        c.beginPath();
+        c.ellipse(0, 20, radius * (1.48 + i * .06), radius * (.22 + i * .027), 0, 0, Math.PI * 2);
+        c.stroke();
+      }
+      c.restore();
+
+      const disk = c.createRadialGradient(lightX, lightY, 0, cx, cy, radius * 1.43);
+      disk.addColorStop(0, '#264672');
+      disk.addColorStop(.29, '#111c34');
+      disk.addColorStop(.67, '#050914');
+      disk.addColorStop(1, '#02040a');
+      c.fillStyle = disk;
+      c.beginPath();
+      c.arc(cx, cy, radius, 0, Math.PI * 2);
+      c.fill();
+
+      const rim = c.createLinearGradient(cx - radius, cy + radius, lightX, lightY);
+      rim.addColorStop(0, rgba('#294880', .03));
+      rim.addColorStop(.62, rgba('#4b86d4', .14));
+      rim.addColorStop(1, rgba('#b3d8ff', .5 + buildup * .39));
+      c.strokeStyle = rim;
+      c.lineWidth = 2.5;
+      c.beginPath();
+      c.arc(cx, cy, radius, -Math.PI * 1.1, Math.PI * .27);
+      c.stroke();
+
+      const sweep = Math.sin(Math.PI * orbitalProgress(t, s.lead - .85, s.lead + 1.7));
+      if (sweep > .001) {
+        const flareY = lightY + (box.y - lightY) * orbitalProgress(since, -.65, .35);
+        const flareX = lightX + (box.x - lightX) * orbitalProgress(since, -.65, .35);
+        const flareWidth = 190 + sweep * 850;
+        const flare = c.createLinearGradient(flareX - flareWidth, 0, flareX + flareWidth, 0);
+        flare.addColorStop(0, rgba(s.iconColor, 0));
+        flare.addColorStop(.35, rgba(s.iconColor, .21 * sweep));
+        flare.addColorStop(.5, rgba('#d5ebff', .85 * sweep));
+        flare.addColorStop(.65, rgba(s.iconColor, .21 * sweep));
+        flare.addColorStop(1, rgba(s.iconColor, 0));
+        c.fillStyle = flare;
+        c.fillRect(flareX - flareWidth, flareY - 1, flareWidth * 2, 2);
+        c.globalAlpha *= .24;
+        c.fillRect(flareX - flareWidth, flareY - 6, flareWidth * 2, 12);
+        c.globalAlpha = 1;
+      }
+
+      if (since >= 0) {
+        const particleTime = since * 55 + 66 * (1 - Math.exp(-since * 2));
+        c.save();
+        c.translate(box.x, box.y);
+        for (let i = 0; i < 52; i++) {
+          const star = stars[i];
+          const reach = particleTime * (1 + star.depth * 2);
+          const dx = Math.cos(star.phase), dy = Math.sin(star.phase) * .56;
+          const life = clamp(1 - since / (1.3 + star.depth * 2.4));
+          c.strokeStyle = rgba('#9acbff', life * star.depth * .63);
+          c.lineWidth = star.size;
+          c.beginPath();
+          c.moveTo(dx * (100 + reach), dy * (100 + reach));
+          c.lineTo(dx * (100 + reach + life * 26), dy * (100 + reach + life * 26));
+          c.stroke();
+        }
+        c.restore();
+
+        const reveal = orbitalProgress(since, 0, s.reveal * .7);
+        const settle = orbitalProgress(since, .15, s.reveal + 3.4);
+        const glossPosition = -box.w * .72 + box.w * 1.44 * orbitalProgress(since, .45, 3.5);
+        c.save();
+        c.globalAlpha *= reveal;
+        c.translate(box.x, box.y + 18 * (1 - reveal));
+        c.scale(box.k * (1.12 - .12 * settle), box.k * (1.12 - .12 * settle));
+        c.font = r.font(box.size);
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.shadowColor = '#050b19';
+        c.shadowBlur = 24;
+        c.shadowOffsetY = 8;
+        const metal = c.createLinearGradient(0, -box.size * .52, 0, box.size * .52);
+        metal.addColorStop(0, '#7195bf');
+        metal.addColorStop(.36, s.text);
+        metal.addColorStop(.51, '#dceafa');
+        metal.addColorStop(.54, '#9cb4ce');
+        metal.addColorStop(.78, '#c9daed');
+        metal.addColorStop(1, s.accent);
+        c.fillStyle = metal;
+        c.fillText(s.title, 0, 0);
+        c.shadowBlur = 0;
+        c.shadowOffsetY = 0;
+        const gloss = c.createLinearGradient(glossPosition - 120, -72, glossPosition + 120, 70);
+        gloss.addColorStop(0, rgba('#ffffff', 0));
+        gloss.addColorStop(.5, rgba('#ecf8ff', .58));
+        gloss.addColorStop(1, rgba('#ffffff', 0));
+        c.fillStyle = gloss;
+        c.fillText(s.title, 0, 0);
+        c.restore();
+
+        const counting = t >= countdown && t < cue;
+        const countIndex = t >= countdown + 2 ? 2 : t >= countdown + 1 ? 1 : 0;
+        const countElapsed = Math.max(0, t - (countdown + countIndex));
+        const sub = counting || t >= cue ? 1 : 0;
+        const text = counting ? String(3 - countIndex) :
+          (s.showSubtitle ? s.subtitle.trim().toUpperCase() : '');
+        if (text && sub > 0) {
+          const letters = Array.from(text);
+          c.save();
+          c.globalAlpha *= sub;
+          c.translate(box.x, s.subtitleY * 10.8 + 10 * (1 - sub));
+          c.font = r.font(counting ? s.subtitleSize * 1.58 : s.subtitleSize);
+          c.textBaseline = 'middle';
+          const tracking = s.subtitleSpacing;
+          const width = Math.max(1, letters.reduce((sum, ch) => sum + c.measureText(ch).width, 0)
+            + Math.max(0, letters.length - 1) * tracking);
+          c.scale(Math.min(1, 1380 / Math.max(1, width)), 1);
+          let x = -width / 2;
+          c.fillStyle = s.subtitleColor;
+          for (const ch of letters) {
+            c.fillText(ch, x, 0);
+            x += c.measureText(ch).width + tracking;
+          }
+          c.strokeStyle = rgba('#7ca3d1', .72);
+          c.lineWidth = 1.5;
+          c.beginPath();
+          for (const side of [-1, 1]) {
+            c.moveTo(side * (width / 2 + 32), 1);
+            c.lineTo(side * (width / 2 + 32 + 80 * sub), 1);
+          }
+          c.stroke();
+          if (counting) {
+            const fraction = clamp(countElapsed);
+            c.lineWidth = 2.7;
+            c.strokeStyle = rgba(s.iconColor, .45 + .55 * (1 - fraction) ** 3);
+            c.beginPath();
+            c.arc(0, 0, s.subtitleSize * 1.2, -Math.PI / 2,
+              -Math.PI / 2 + (1 - fraction) * Math.PI * 2, false);
+            c.stroke();
+          }
+          c.restore();
+        }
+      }
+
+      c.globalAlpha = 1;
+      vignette(c, .78);
+      const bar = 128 * orbitalProgress(t, 0, 1.5);
+      c.fillStyle = '#000000';
+      c.fillRect(0, 0, 1920, bar);
+      c.fillRect(0, 1080 - bar, 1920, bar);
+      c.globalAlpha = 1 - opening * (1 - closing);
+      if (s.transparent && !r.backgroundImage) c.globalCompositeOperation = 'destination-out';
+      c.fillRect(0, 0, 1920, 1080);
+    }
+
     const TEMPLATES={
       classic:{name:'Classic',group:'Classic',sound:'classic-sting.mp3',soundName:'Classic drum sting',defaults:{}},
 
@@ -202,6 +438,14 @@
           const bar=110*ease(a);c.fillStyle='#000';c.fillRect(0,0,1920,bar);c.fillRect(0,1080-bar,1920,bar);
           vignette(c,.6);
         }},
+
+
+      orbital:{name:'Orbital Boot',group:'Movie',sound:'sounds/orbital.mp3',soundName:'Orbital score and countdown',
+        labels:{accent:'Metal shade',iconColor:'Flare and countdown',subtitle:'End cue',subtitleColor:'Cue colour',showSubtitle:'Show end cue'},
+        defaults:{title:'Obskyra',subtitle:'Press start',background:'#030711',text:'#f5f7fa',accent:'#7f8fa6',
+          subtitleColor:'#b8c4d4',iconColor:'#4fa8ff',font:'original',weight:'900',fontSize:201,
+          subtitleSize:32,subtitleSpacing:12,y:48,subtitleY:62.5,lead:5,reveal:2.6,hold:7.4},
+        draw:drawOrbital},
 
       curtain:{name:'Grand Curtain',group:'Movie',sound:'sounds/curtain.mp3',soundName:'Drumroll and fanfare',
         labels:{accent:'Curtains',iconColor:'Spotlight',text:'Gold title'},
@@ -578,7 +822,7 @@
     }
     const templates = Object.fromEntries(Object.entries(TEMPLATES).map(([id,t]) =>
       [id,{name:t.name,group:t.group,sound:t.sound,soundName:t.soundName,labels:t.labels||{}}]));
-    return {DEFAULTS,normalize,duration,Renderer,fonts,templates,templateDefaults};
+    return {DEFAULTS,normalize,duration,Renderer,fonts,templates,templateDefaults,orbitalTimeline};
   }
   root.StremeroIntro=createIntroRuntime();
   root.StremeroIntro.runtimeSource=createIntroRuntime.toString();

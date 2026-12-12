@@ -64,11 +64,13 @@ The **Intros** top-menu tab opens `site/intros.html`. **Pick a style** shows eve
 
 | Group | Styles |
 | --- | --- |
-| Movie | Film Leader (3-2-1 countdown), Epic Trailer (lens flares and braams), Grand Curtain (theatre curtains and fanfare), Hyperspace (warp jump), Noir Mystery (rain and typewriter) |
+| Movie | Film Leader (3-2-1 countdown), Epic Trailer (lens flares and braams), Orbital Boot (gaming opener with a gameplay cue), Grand Curtain (theatre curtains and fanfare), Hyperspace (warp jump), Noir Mystery (rain and typewriter) |
 | Cool | Neon Sign (flickering tubes), Glitch Signal (RGB split and corruption), Retro Drive (synthwave sun and grid), Pixel Start (8-bit blocks), Power Surge (energy charge and shockwave) |
 | Classic | The Classic community template |
 
 Picking a style keeps the channel name (and the subtitle, if you changed it) and loads that style's colours, font, timing and sound. **Reset style** restores the current style completely. The Classic template starts with Obskyra / hub / community, the original Liberation Sans Bold font, black / white / orange colours, a 2.96-second timeline and the drum sting; its box, REC and icon controls are only shown for Classic.
+
+**Orbital Boot** gives you a three-second countdown and a cut cue. The default 15-second version displays **PRESS START** at 13.2 seconds. Edit **End cue** to change that text. Use the editor’s **Gameplay cut** marker to find the handoff after changing the timing.
 
 Every style is drawn in code in `site/intro-renderer.js` (`TEMPLATES`), so it costs nothing to host and works in the offline HTML download. Their sounds are original, synthesised by `python3 scripts/build-intro-sounds.py` (numpy, scipy and ffmpeg) into `site/_intros/sounds/`. The sound timings match each style's default timing, so if you change a style's timing, change both.
 
