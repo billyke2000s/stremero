@@ -329,26 +329,43 @@ def stage():
 
 def cabinet():
     total, t = 6, timeline(6)
-    out = sine(63, t) * .035 * np.clip(t / .4, 0, 1)
-    static = timeline(.7)
-    relay = (bandpass(noise(len(static), 91), 430, 5000) * .27
-             + sine(480 * np.exp(-static * 11) + 58, static) * .29)
-    place(out, relay * np.exp(-static / .125), .27)
-    tick = timeline(.09)
-    for i, at in enumerate(np.arange(.96, 2.18, .17)):
-        place(out, sine(740+100*i, tick) * hit(tick, 0, .027) * .18, at)
-    phrase = ('C5', 'E5', 'G5', 'B5', 'C6')
-    for i, n in enumerate(phrase):
-        length = .66 if i == len(phrase)-1 else .19
-        tone = timeline(length)
-        voice = lowpass(square(note(n), tone, .28), 4300) * .31 + sine(note(n)/2, tone) * .20
-        envelope = hit(tone, 0, .21 if length>.2 else .082, .008)
-        at = 2.2 + i * .145
-        place(out, voice * envelope, at)
-        place(out, voice * envelope * .16, at + .20)
-    for n in ('C3', 'G3', 'C4'):
-        out += sine(note(n), t) * hit(t, 2.2, 1.0, .024) * .16
-    return out * (1 - np.clip((t - 4.5) / 1.5, 0, 1)), total
+
+    def swell(start, end):
+        p = np.clip((t - start) / (end - start), 0, 1)
+        return p * p * (3 - 2 * p)
+
+    # Relay contact and the spring vibrating behind it.
+    out = np.zeros_like(t)
+    click = timeline(.20)
+    contact = bandpass(noise(len(click), 991), 560, 4150)
+    spring = sine(310 * np.exp(-click * 24) + 94, click)
+    place(out, contact * hit(click, 0, .014, .0015) * .54
+          + spring * hit(click, 0, .061) * .35, .09)
+    place(out, -contact * hit(click, 0, .009, .0012) * .16, .123)
+
+    # A single sliding tone and switch-mode buzz build as the raster opens.
+    scan = swell(.15, 1.95)
+    carrier = 230 + 1580 * scan
+    tube = sine(carrier, t) * (.62 + .38 * sine(45, t))
+    tube += .12 * sine(carrier * 1.49, t)
+    out += tube * swell(.16, .48) * (1 - swell(1.94, 2.24)) * .066
+    out += bandpass(noise(len(t), 992), 340, 2840) * swell(.28, 1.44) * (1 - swell(2.01, 2.44)) * .19
+
+    sweep = timeline(.24)
+    for i, at in enumerate((.484, .671, .858, 1.045)):
+        air = bandpass(noise(len(sweep), 993 + i), 680 + i * 240, 1600 + i * 340)
+        place(out, air * hit(sweep, 0, .063, .018) * (.34 - i * .033), at)
+
+    # The title catches on a short cabinet thump, then the electrical hum settles.
+    weight = timeline(.74)
+    thump = sine(35 + 57 * np.exp(-weight * 12), weight)
+    knock = bandpass(noise(len(weight), 997), 145, 1120)
+    place(out, thump * hit(weight, 0, .185, .013) * .79
+          + knock * hit(weight, 0, .085, .006) * .29
+          + sine(143, weight) * hit(weight, 0, .108, .014) * .15, 2.2)
+    hum = .11 * sine(100, t) + .045 * sine(200, t) + .018 * sine(300, t)
+    out += hum * swell(2.08, 2.46) * (1 - swell(3.12, 5.86))
+    return out, total
 
 
 SOUNDS = {'leader': leader, 'trailer': trailer, 'orbital': orbital, 'curtain': curtain, 'stage': stage, 'warp': warp, 'noir': noir,

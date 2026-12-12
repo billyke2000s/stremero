@@ -721,7 +721,7 @@
           c.fillStyle='rgba(0,0,0,.18)';for(let y=0;y<1080;y+=6)c.fillRect(0,y,1920,2);
         }},
 
-      cabinet:{name:'Cabinet Power-On',group:'Cool',sound:'sounds/cabinet.mp3',soundName:'CRT power-up and arcade melody',
+      cabinet:{name:'Cabinet Power-On',group:'Cool',sound:'sounds/cabinet.mp3?v=e370a4b4857d',soundName:'CRT relay, tube whine and impact',
         labels:{accent:'Colour fringe',iconColor:'CRT phosphor'},
         defaults:{title:'Obskyra',subtitle:'',background:'#03060d',text:'#efffff',accent:'#9d69ec',
           subtitleColor:'#b3e9ef',iconColor:'#4ce7df',font:'original',weight:'900',fontSize:226,
