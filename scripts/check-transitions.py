@@ -15,6 +15,16 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 
 MIN_ALPHA = "(()=>{const c=document.querySelector('canvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let lo=255,hi=0;for(let i=3;i<d.length;i+=4){if(d[i]<lo)lo=d[i];if(d[i]>hi)hi=d[i]}return[lo,hi]})()"
 
+# How much of the last visible row shows in a picker (0 to 1), or null if every row fits.
+CUT_ROW = """() => {
+  const grid = document.querySelector('.scrollable-styles');
+  if (grid.scrollHeight <= grid.clientHeight + 1) return null;
+  const bottom = grid.getBoundingClientRect().bottom;
+  const rows = [...grid.children].map(card => card.getBoundingClientRect()).filter(row => row.height && row.top < bottom);
+  const last = rows[rows.length - 1];
+  return Math.min(1, (bottom - last.top) / last.height);
+}"""
+
 async def check(origin):
     async with async_playwright() as p:
         browser = await p.chromium.launch(executable_path=os.environ.get('CHROMIUM_EXECUTABLE'))
@@ -33,6 +43,17 @@ async def check(origin):
         grid = page.locator('#transition-grid')
         await grid.evaluate("grid => grid.scrollTop = 50")
         assert await grid.evaluate("grid => grid.scrollTop") > 0
+
+        # A picker that scrolls must cut a row part-way, never end on a row edge.
+        for name in ('transitions', 'intros'):
+            await page.goto(f'{origin}/{name}.html')
+            await page.locator('.template-card').first.wait_for()
+            for width, height in ((360, 700), (412, 780), (412, 915), (768, 1024), (1280, 720), (1366, 768), (1920, 1080)):
+                await page.set_viewport_size({'width': width, 'height': height})
+                await page.wait_for_timeout(100)
+                shown = await page.evaluate(CUT_ROW)
+                assert shown is None or 0.15 <= shown <= 0.6, f'{name} at {width}x{height}: {shown} of the last row shows'
+        await page.set_viewport_size({'width': 1280, 'height': 900})
 
         # Old links still open the chosen style in the workspace.
         await page.goto(origin + '/preview.html?transition=bat-spin')

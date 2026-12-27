@@ -100,6 +100,8 @@ The **Transitions** workspace is at `site/transitions.html`. Pick a style and us
 - The others are recreations of well-known movie and game transition styles (galaxy and clock wipes, cartoon iris, film leader, digital rain, star wipe, VHS rewind, film burn, anime speed lines, wild encounter, battle shatter, 8-bit mosaic, boss warning, versus slash, phantom cut-in, respawn scan). They are style-only: no logos, characters, game art or copyrighted sound; every sound is synthesised.
 - Add or change one in `scripts/transition_defs.py`, then run `python3 scripts/build-transitions.py --thumbs` (needs numpy, ffmpeg with libmp3lame and Python Playwright for the gallery pictures). It rewrites the HTML renderers and `site/transitions-list.js`.
 
+`site/style-picker.js` sets the height of the **Pick a style** box here and on Intros. It shows 2.2 rows (1.4 on short screens) so the cut-off row tells people there is more to scroll.
+
 Run `python3 scripts/check-transitions.py` to check the gallery, category filters, audio preview, downloads, mobile layout and that every transition covers the whole screen at its cut and is clear at both ends. This is also checked in GitHub Actions.
 
 Every overlay and scene plays a short transition in its own style when it appears (curtains, light iris, pixel blocks, glitch strips, ink splats, shutter doors or diagonal bands). It is plain CSS inside the overlay, so it costs nothing: in OBS tick **Refresh browser when scene becomes active** on the Browser Source and use a ~300 ms Fade. Viewers can switch it off with **Show scene transition** in the Fields panel.
