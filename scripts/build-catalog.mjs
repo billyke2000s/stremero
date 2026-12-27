@@ -75,7 +75,7 @@ for (const page of ['index.html', 'editor.html', 'transitions.html', 'preview.ht
   const file = path.join(root, page);
   if (!fs.existsSync(file)) continue;
   let html = fs.readFileSync(file, 'utf8');
-  for (const asset of ['catalog.js', 'site.css', 'app.js', 'editor.css', 'editor.js', 'intros.css', 'intros.js', 'intro-renderer.js', 'intro-export.js', 'transitions.css', 'transitions.js', 'transitions-list.js', 'transition-export.js', 'project-files.js', 'style-picker.js', 'pack.css', 'pack-assets.js', 'pack.js']) {
+  for (const asset of ['catalog.js', 'site.css', 'shell.css', 'topbar.js', 'app.js', 'editor.css', 'editor.js', 'intros.css', 'intros.js', 'intro-renderer.js', 'intro-export.js', 'transitions.css', 'transitions.js', 'transitions-list.js', 'transition-export.js', 'project-files.js', 'style-picker.js', 'pack.css', 'pack-assets.js', 'pack.js']) {
     const digest = createHash('sha256').update(fs.readFileSync(path.join(root, asset))).digest('hex').slice(0, 12);
     const escaped = asset.replace('.', '\\.');
     html = html.replace(new RegExp('(["\'])' + escaped + '(?:\\?v=[a-zA-Z0-9_-]+)?(?=["\'])', 'g'), '$1' + asset + '?v=' + digest);

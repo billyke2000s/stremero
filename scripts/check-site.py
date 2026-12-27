@@ -96,8 +96,12 @@ async def check_overlay_workflow(browser, catalog):
     try:
         url = f'http://127.0.0.1:{PORT}/index.html'
         await page.goto(url)
-        background = await page.locator("#grid .thumbnail").first.evaluate("thumb => getComputedStyle(thumb).backgroundImage")
-        assert background.startswith("repeating-conic-gradient"), "Gallery should show the transparency grid"
+        # Look again until it matches: the gallery redraws its cards while opening, and a card
+        # that was just replaced has no styles. Times out if the grid is really missing.
+        await page.wait_for_function("""() => {
+            const thumb = document.querySelector('#grid .thumbnail');
+            return thumb && getComputedStyle(thumb).backgroundImage.startsWith('repeating-conic-gradient');
+        }""")
 
         query = urllib.parse.urlencode({"overlay": overlay["path"].rstrip("/"), "scene": scene["id"]})
         await page.goto(f"{url}?{query}")

@@ -37,6 +37,8 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Build the overlay list (same as Cloudflare)
         run: node scripts/build-catalog.mjs
+      - name: Check the top menu matches on every page
+        run: python scripts/check-menu.py
       - name: Check every overlay, scene and the editor
         run: python scripts/check-site.py
       - name: Check Transitions gallery and audio preview

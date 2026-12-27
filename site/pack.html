@@ -3,26 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#16131b">
-  <title>Build a Stream Pack — Stremero</title>
+  <meta name="theme-color" content="#9146ff">
+  <title>Build a pack — Stremero</title>
   <meta name="description" content="Pick your stream scenes, intro and OBS stinger, then download a matching pack.">
-  <link rel="stylesheet" href="site.css?v=b83f86efae70">
-  <link rel="stylesheet" href="pack.css?v=2ef768e54bac">
+  <link rel="stylesheet" href="site.css?v=5b43ddbc89b3">
+  <link rel="stylesheet" href="pack.css?v=d59d3e46a86b"><link rel="stylesheet" href="shell.css?v=94d58b9870dd">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%239146ff'/%3E%3Cpath d='M8 10h16v12H8z' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
 </head>
 <body>
-<header class="topbar">
-  <a class="brand" href="index.html">Stremero</a>
-  <a class="browse" href="index.html">Browse</a>
-  <a class="browse editor-link" href="editor.html">Editor</a>
-  <a class="browse" href="intros.html">Intros</a>
-  <a class="browse" href="transitions.html">Transitions</a>
-  <a class="browse" href="pack.html" aria-current="page">Build a pack</a>
-</header>
+<header class="topbar"><a class="brand" href="index.html">Stremero</a><a class="browse" href="index.html">Browse</a><a class="browse christmas-link" href="index.html?collection=christmas">Christmas</a><a class="browse editor-link" href="editor.html">✎ Editor</a><a class="browse" href="transitions.html">Transitions</a><a class="browse" href="intros.html">Intros</a><a class="browse" href="pack.html" aria-current="page">Build a pack</a></header><script src="topbar.js?v=acc771551b7c"></script>
 <main class="pack">
-  <div class="pack-heading">
+  <div class="studio-heading pack-heading">
     <div>
+      <p class="eyebrow">ALL IN ONE DOWNLOAD</p>
       <h1>Build a stream pack</h1>
-      <p>Pick a look, add the pieces you need, and take the whole set into OBS.</p>
+      <p class="intro">Pick a look, add the pieces you need, and take the whole set into OBS.</p>
     </div>
     <div class="pack-project">
       <button type="button" class="ghost" id="pack-open">Open project</button>
@@ -83,7 +78,7 @@
         <ul id="pack-order"></ul>
         <p id="pack-codec" hidden>Use Chrome or Edge to encode a WebM stinger. The ZIP can also include its editable HTML.</p>
         <div class="pack-export">
-          <button type="button" id="pack-download">Download pack</button>
+          <button type="button" id="pack-download" class="primary">Download pack</button>
           <button type="button" class="ghost" id="pack-cancel" hidden>Cancel</button>
         </div>
         <p id="pack-status" role="status" aria-live="polite"></p>
@@ -97,7 +92,7 @@
 <script src="intro-renderer.js?v=373399b45d24"></script>
 <script src="intro-export.js?v=d7590ccf4627"></script>
 <script src="transition-export.js?v=b7e942561789"></script>
-<script src="pack-assets.js?v=beb7dd38b1b3"></script>
+<script src="pack-assets.js?v=549cf09a7f9f"></script>
 <script src="pack.js?v=823dc36706ac"></script>
 </body>
 </html>

@@ -30,6 +30,10 @@ site/
 | Build command | `node scripts/build-catalog.mjs` |
 | Build output directory | `site` |
 
+## Top menu and page look
+
+`site/shell.css` holds what every tab shares: the top menu, page margins, page headings and filter pills. Load it last on each page, and change those things there rather than in a page's own stylesheet. The menu links are written in each page, so if you add or rename a tab, change it in every page and run `python3 scripts/check-menu.py`.
+
 ## The editor
 
 `site/editor.html` can mix parts from the overlays made by the overlay generator. Those overlays have `"editor": true` in their `overlay.json`. Overlays you add by hand still appear in the gallery, but not in the editor's parts list.

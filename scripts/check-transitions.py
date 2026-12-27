@@ -65,7 +65,8 @@ async def check(origin):
         assert await frame.evaluate("!document.querySelector('audio').paused")
         requests = []
         page.on('request', lambda request: requests.append(request.url))
-        async with page.expect_download(timeout=20000) as info:
+        # Encoding runs on the CPU here, so allow for slow machines.
+        async with page.expect_download(timeout=120000) as info:
             await page.get_by_role('button', name='Download WebM').click()
         video = await info.value
         assert video.suggested_filename == 'stremero-bat-spin.webm'

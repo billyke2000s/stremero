@@ -88,6 +88,8 @@
       '<title>' + escape(label) + '</title><base href="' + escape(base) + '"><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent}' +
       files.css + (preview ? 'html,body{background:radial-gradient(ellipse at 30% 73%,#283342,transparent 65%),#111520!important}' : '') +
       '</style></head><body>' + files.html + script(files.js) + script(boot) +
+      // Overlays size themselves on "resize", which a new preview frame can miss while it has no size yet.
+      (preview ? script('new ResizeObserver(()=>dispatchEvent(new Event("resize"))).observe(document.documentElement)') : '') +
       (demo ? script(demo) : '') + '</body></html>';
   }
 
