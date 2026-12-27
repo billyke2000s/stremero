@@ -1,0 +1,45 @@
+/* The parts every tab shares: top menu, page frame, page heading and pills.
+   Change them here, not in a page's own stylesheet, so the tabs keep matching. */
+
+/* top menu (same links in the same order on every page: scripts/check-menu.py) */
+.topbar{height:60px;position:fixed;inset:0 0 auto;z-index:20;background:#18181b;box-shadow:0 1px 3px #000;display:flex;align-items:center;gap:28px;padding:0 22px;overflow-x:auto;scrollbar-width:none}
+.topbar::-webkit-scrollbar{display:none}
+.topbar a{white-space:nowrap;flex-shrink:0}
+.brand{font-size:21px;font-weight:900;letter-spacing:-.8px;color:#a970ff}
+.browse{font-size:17px;font-weight:650}
+.browse:hover{color:#a970ff}
+.topbar .christmas-link{color:#ff8a80}
+.topbar a[aria-current="page"]{box-shadow:inset 0 -2px currentColor}
+/* fades the right edge while there are more tabs to scroll to (topbar.js sets "can-scroll") */
+.topbar::after{content:"";position:sticky;right:-22px;flex:0 0 56px;height:100%;margin:0 -22px 0 -56px;background:linear-gradient(to right,#18181b00,#18181b 85%);pointer-events:none;opacity:0;transition:opacity .15s}
+.topbar.can-scroll::after{opacity:1}
+
+/* page frame and heading */
+#gallery,.intro-studio,.pack{max-width:1500px;margin:60px auto 0;padding:38px 34px 70px}
+.studio-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:25px}
+#gallery>h1,.studio-heading h1{font-size:40px;letter-spacing:-1px;margin:8px 0}
+.studio-heading .intro{margin:0}
+#gallery>.intro{margin:0 0 25px}
+
+/* pills: filters and scene tabs */
+.chip,.scene-tab,.picker-filters button,.pack-preview-tabs button{border-radius:20px;background:#26262c;border:1px solid #3a3a42;color:#efeff1;padding:6px 14px;font-weight:650;font-size:13px;white-space:nowrap}
+.chip:hover,.scene-tab:hover,.picker-filters button:hover,.pack-preview-tabs button:hover{background:#35353b}
+.chip[aria-pressed="true"],.scene-tab.on,.picker-filters button[aria-pressed="true"],.pack-preview-tabs button[aria-pressed="true"]{background:#9146ff;border-color:#b98bff;color:#fff}
+
+.primary{background:#9146ff;color:#fff}
+.primary:hover{background:#772ce8}
+
+@media(max-width:1000px){#gallery,.intro-studio,.pack{padding:25px 20px 60px}}
+@media(max-width:800px){
+  .topbar{padding:0 14px;gap:18px}
+  .brand{font-size:18px}
+  .topbar::after{right:-14px;margin-right:-14px}
+  #gallery,.intro-studio,.pack{padding:22px 14px 50px}
+  .studio-heading{align-items:flex-start}
+  #gallery>h1,.studio-heading h1{font-size:32px}
+}
+@media(max-width:600px){
+  .topbar{gap:12px;padding:0 12px}
+  .browse{font-size:13px}
+  .topbar::after{right:-12px;margin-right:-12px}
+}

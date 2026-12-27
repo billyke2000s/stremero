@@ -567,7 +567,7 @@ async function openOverlay(item) {
   selected = item; files = null; closePicker();
   if ($('code-dialog').open) $('code-dialog').close();
   document.querySelectorAll('.side-link').forEach(a => { const on = a.title === item.name; a.classList.toggle('selected', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  $('gallery').hidden = true; $('watch').hidden = false; $('brand').textContent = item.name; document.title = item.name + ' — Stremero';
+  $('gallery').hidden = true; $('watch').hidden = false; document.title = item.name + ' — Stremero';
   $('stream-title').textContent = item.name + (item.sceneLabel ? ' · ' + item.sceneLabel : '') + '';
   const base = item.base || item;
   const editorParams = new URLSearchParams({ from: base.path.replace(/\/$/, ''), scene: item.scene || 'main' });
@@ -718,7 +718,7 @@ function route(push) {
     openOverlay(sceneItem(item, params.get('scene')));
     if (fromGallery) scrollTo(0, 0);        // opening from the gallery starts at the player; switching overlays keeps your place
   } else {
-    selected = null; $('watch').hidden = true; $('gallery').hidden = false; $('brand').textContent = 'Stremero'; document.title = 'Stremero: free stream overlays';
+    selected = null; $('watch').hidden = true; $('gallery').hidden = false; document.title = 'Stremero: free stream overlays';
     const collection = (params.get('collection') || '').toLowerCase();
     if (buildGallery.collection) buildGallery.collection(collection);
     if (collection === 'christmas') document.title = 'Christmas overlays — Stremero';
