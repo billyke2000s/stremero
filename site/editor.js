@@ -1189,7 +1189,7 @@ $('copy').addEventListener('click', () => {
   if (bgImage) notes.push('Upload your background in Fields › Background & game window › Background image.');
   if (design.scene !== 'main') notes.push('This is your “' + sceneName() + '” scene: put it in its own StreamElements overlay and OBS scene.');
   $('code-notes').textContent = notes.join(' ');
-  const code = [['HTML', 'HTML tab', b.html], ['CSS', 'CSS tab', b.css], ['JavaScript', 'JS tab', b.js], ['Fields', 'FIELDS tab', F]];
+  const code = [['HTML', 'HTML tab', StremeroWidget.html(b.html, streamerName)], ['CSS', 'CSS tab', b.css], ['JavaScript', 'JS tab', StremeroWidget.javascript(b.js, streamerName)], ['Fields', 'FIELDS tab', F]];
   $('code-panels').replaceChildren(...code.map(([label, tab, text]) => {
     const copy = el('button', { type: 'button', className: 'primary', textContent: 'Copy ' + label });
     const area = el('textarea', { readOnly: true, spellcheck: false, value: text }); area.setAttribute('aria-label', label + ' code');

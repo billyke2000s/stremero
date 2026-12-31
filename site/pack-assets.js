@@ -72,7 +72,7 @@
       '--' + key.slice(2).replace(/_/g, '-') + ':' + fields[key].value
     ).join(';');
     return {
-      base, html, css: css + (vars ? '\n.ov{' + vars + '}\n' : ''), js,
+      base, html: StremeroWidget.html(html, name), css: css + (vars ? '\n.ov{' + vars + '}\n' : ''), js: StremeroWidget.javascript(js, name),
       fields, fieldData: Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, value.value])),
     };
   }

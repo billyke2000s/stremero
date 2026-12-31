@@ -638,7 +638,7 @@ $('fullscreen').addEventListener('click', async () => {
 $('use-overlay').addEventListener('click', () => {
   if (!selected || !files) return;
   closePicker();
-  const code = [['HTML', 'HTML tab', personalise(files.html)], ['CSS', 'CSS tab', buildCSS()], ['JavaScript', 'JS tab', files.js], ['Fields', 'FIELDS tab', buildFields()]];
+  const code = [['HTML', 'HTML tab', StremeroWidget.html(personalise(files.html), streamerName)], ['CSS', 'CSS tab', buildCSS()], ['JavaScript', 'JS tab', StremeroWidget.javascript(files.js, streamerName)], ['Fields', 'FIELDS tab', buildFields()]];
   $('code-name').textContent = selected.name + ' · ' + (selected.sceneLabel || 'Gameplay') + ' · ' + streamerName;
   $('size-note').hidden = !bgImage;
   $('size-note').textContent = 'Your background image is not in this code (that keeps it small). After pasting, open the widget’s settings in StreamElements and upload the same image under “Background & game window › Background image”.';
